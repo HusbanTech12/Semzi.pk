@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
-import Reveal from "./Reveal";
 import { useAnimations } from "@/lib/animations";
+import ScrollStagger from "@/components/ScrollStagger";
 
 const testimonials = [
   {
@@ -36,27 +36,28 @@ export default function Testimonials() {
     <section className="relative overflow-hidden bg-accent-subtle py-24 lg:py-32">
       <div className="absolute inset-0 bg-linear-to-b from-accent/5 via-transparent to-accent/5" />
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="mb-16 space-y-4 text-center">
-          <Reveal>
+        <ScrollStagger className="mb-16 space-y-4 text-center" y={32}>
+          <div className="space-y-4">
             <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
-              Testimonials
+              Social proof
             </span>
             <h2 className="font-serif text-3xl font-bold text-heading-gradient md:text-4xl">
-              Loved by Thousands
+              Kind words from early customers
             </h2>
-          </Reveal>
-
-          <Reveal delay={0.1}>
             <p className="mx-auto max-w-sm text-sm font-medium leading-relaxed text-foreground-muted">
-              Hear from our community of customers who have made Semzi part of
-              their daily ritual.
+              Notes from people who have made Semzi part of their daily ritual.
             </p>
-          </Reveal>
-        </div>
+          </div>
+        </ScrollStagger>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {testimonials.map((testimonial, idx) => (
-            <Reveal key={testimonial.name} delay={idx * 0.12} scale>
+        <ScrollStagger
+          className="grid gap-6 md:grid-cols-3"
+          stagger={0.12}
+          y={48}
+          start="top 85%"
+        >
+          {testimonials.map((testimonial) => (
+            <div key={testimonial.name}>
               <motion.div
                 {...cardHover}
                 className="group relative h-full cursor-default space-y-6 overflow-hidden rounded-2xl bg-surface p-10 shadow-lg shadow-foreground/5 lg:p-12"
@@ -90,9 +91,9 @@ export default function Testimonials() {
                   </p>
                 </div>
               </motion.div>
-            </Reveal>
+            </div>
           ))}
-        </div>
+        </ScrollStagger>
       </div>
     </section>
   );

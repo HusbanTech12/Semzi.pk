@@ -3,6 +3,8 @@ import { useReducedMotion, type Easing, type Variants } from "framer-motion";
 const sharedEase: Easing = [0.22, 1, 0.36, 1];
 const outEase: Easing = "easeOut";
 
+/** Micro-interactions & non-scroll UI. Homepage scroll uses GSAP + Lenis. */
+
 export const fadeUp = {
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },

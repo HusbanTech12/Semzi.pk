@@ -200,6 +200,9 @@ export default function CartDrawer() {
                     {formatPkr(totalCents + shippingCents)}
                   </span>
                 </div>
+                <p className="rounded-lg bg-accent-subtle/50 px-3 py-2 text-xs leading-relaxed text-foreground-muted">
+                  Cash on Delivery available — pay when your order arrives.
+                </p>
                 <Link
                   href="/checkout"
                   onClick={closeCart}

@@ -1,5 +1,7 @@
 export interface Product {
   id: number;
+  /** Real `product_variants.id` when known (from DB). */
+  variantId?: number;
   slug: string;
   name: string;
   category: string;

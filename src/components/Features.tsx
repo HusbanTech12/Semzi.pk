@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import { Sparkles, Heart, Leaf, Package } from "lucide-react";
-import Reveal from "./Reveal";
 import { useAnimations } from "@/lib/animations";
+import ScrollStagger from "@/components/ScrollStagger";
 
 const features = [
   {
@@ -38,22 +38,32 @@ export default function Features() {
   return (
     <section className="bg-surface-muted py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <Reveal className="mx-auto mb-16 max-w-xl space-y-4 text-center">
-          <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
-            Our Promise
-          </span>
-          <h2 className="font-serif text-3xl font-medium tracking-tight text-heading-gradient leading-tight md:text-4xl">
-            Crafted with Care,
-            <br />
-            Backed by Nature
-          </h2>
-        </Reveal>
+        <ScrollStagger
+          className="mx-auto mb-16 max-w-xl space-y-4 text-center"
+          y={32}
+        >
+          <div className="space-y-4">
+            <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
+              Our Promise
+            </span>
+            <h2 className="font-serif text-3xl font-medium leading-tight tracking-tight text-heading-gradient md:text-4xl">
+              Crafted with Care,
+              <br />
+              Backed by Nature
+            </h2>
+          </div>
+        </ScrollStagger>
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, idx) => {
+        <ScrollStagger
+          className="grid gap-5 md:grid-cols-2 lg:grid-cols-4"
+          stagger={0.1}
+          y={44}
+          start="top 85%"
+        >
+          {features.map((feature) => {
             const Icon = feature.icon;
             return (
-              <Reveal key={feature.title} delay={idx * 0.1} scale>
+              <div key={feature.title}>
                 <motion.div
                   {...cardHover}
                   className="group relative h-full cursor-default overflow-hidden rounded-2xl border border-border/50 bg-surface p-8 card-glow-brown hover:border-accent/50"
@@ -79,10 +89,10 @@ export default function Features() {
                     {feature.description}
                   </p>
                 </motion.div>
-              </Reveal>
+              </div>
             );
           })}
-        </div>
+        </ScrollStagger>
       </div>
     </section>
   );

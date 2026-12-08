@@ -1,38 +1,49 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Leaf, HandHeart, Rabbit, Truck } from "lucide-react";
-import Reveal from "./Reveal";
+import { HandHeart, Leaf, Rabbit, Banknote } from "lucide-react";
+import ScrollStagger from "@/components/ScrollStagger";
 
 const items = [
   { icon: HandHeart, label: "Handmade in Small Batches" },
-  { icon: Leaf, label: "100% Natural Ingredients" },
-  { icon: Rabbit, label: "Cruelty-Free & Vegan" },
-  { icon: Truck, label: "Free Shipping Over $50" },
+  { icon: Leaf, label: "Sulfate & Paraben Free" },
+  { icon: Rabbit, label: "Cruelty-Free" },
+  { icon: Banknote, label: "Cash on Delivery" },
 ];
 
 export default function TrustBar() {
   return (
-    <section className="py-16 border-b border-border/50">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 lg:divide-x lg:divide-border/50">
-          {items.map((item, idx) => {
+    <section className="border-b border-border/50 bg-surface/60 py-10 lg:py-12">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <ScrollStagger
+          className="grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-border/50"
+          stagger={0.08}
+          y={28}
+          start="top 88%"
+        >
+          {items.map((item) => {
             const Icon = item.icon;
             return (
-              <Reveal key={item.label} delay={idx * 0.1} className="flex items-center justify-center gap-3 lg:px-8 group">
+              <div
+                key={item.label}
+                className="group flex items-center justify-center gap-3 lg:px-8"
+              >
                 <motion.div
                   whileHover={{ rotate: [0, -10, 10, 0] }}
                   transition={{ duration: 0.5 }}
                 >
-                  <Icon className="w-5 h-5 text-accent group-hover:text-accent-strong transition-colors duration-300 shrink-0" strokeWidth={1.5} />
+                  <Icon
+                    className="h-5 w-5 shrink-0 text-accent transition-colors duration-300 group-hover:text-accent-strong"
+                    strokeWidth={1.5}
+                  />
                 </motion.div>
-                <span className="text-[11px] tracking-[0.15em] uppercase text-foreground-muted group-hover:text-foreground transition-colors duration-300">
+                <span className="text-[11px] uppercase tracking-[0.15em] text-foreground-muted transition-colors duration-300 group-hover:text-foreground">
                   {item.label}
                 </span>
-              </Reveal>
+              </div>
             );
           })}
-        </div>
+        </ScrollStagger>
       </div>
     </section>
   );

@@ -5,20 +5,20 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@clerk/nextjs";
-import { ChevronLeft, Lock, Loader2, ShieldCheck } from "lucide-react";
+import { ChevronLeft, Lock, Loader2, MessageCircle } from "lucide-react";
+import { useUser } from "@clerk/nextjs";
 import Navbar from "@/components/Header";
 import Footer from "@/components/Footer";
-import Reveal from "@/components/Reveal";
 import { FormField, fieldClassName } from "@/components/FormField";
+import PaymentMethodPicker, {
+  type PaymentMethodId,
+} from "@/components/PaymentMethodPicker";
 import { formatPkr, useCart } from "@/context/cart-context";
 import { useAnimations } from "@/lib/animations";
+import { formatFreeShippingThreshold } from "@/lib/commerce";
 import {
   collectErrors,
   firstError,
-  validateCardExpiry,
-  validateCardNumber,
-  validateCvc,
   validateEmail,
   validateName,
   validatePhone,
@@ -47,10 +47,6 @@ type CheckoutForm = {
   city: string;
   state: string;
   zip: string;
-  cardNumber: string;
-  expiry: string;
-  cvc: string;
-  cardName: string;
 };
 
 const initialForm: CheckoutForm = {
@@ -63,22 +59,35 @@ const initialForm: CheckoutForm = {
   city: "",
   state: "",
   zip: "",
-  cardNumber: "",
-  expiry: "",
-  cvc: "",
-  cardName: "",
 };
 
 const inputClass = (error?: string) => fieldClassName(error, "bg-background");
 
+function paymentConfirmCopy(method: PaymentMethodId): string {
+  if (method === "cod") {
+    return "We confirm by WhatsApp/phone before dispatch. Pay when your order arrives.";
+  }
+  if (method === "jazzcash" || method === "easypaisa") {
+    return "We’ll send wallet payment details on WhatsApp after you place the order.";
+  }
+  if (method === "bank_transfer") {
+    return "We’ll send bank account details on WhatsApp after you place the order.";
+  }
+  if (method === "ubl_card") {
+    return "We don’t take card numbers on this site. After you place the order, we’ll send a secure UBL payment link on WhatsApp for your UBL debit/credit card.";
+  }
+  return "We’ll confirm your order shortly.";
+}
+
 export default function CheckoutPage() {
   const [step, setStep] = useState<Step>("information");
   const [form, setForm] = useState<CheckoutForm>(initialForm);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("cod");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const { items, totalCents, shippingCents, clearCart } = useCart();
   const { fadeUp } = useAnimations();
-  const { userId } = useAuth();
+  const { isSignedIn } = useUser();
   const router = useRouter();
 
   const currentIdx = steps.findIndex((s) => s.key === step);
@@ -108,17 +117,7 @@ export default function CheckoutPage() {
     return collectErrors([
       ["address", required(form.address, "Street address")],
       ["city", required(form.city, "City")],
-      ["state", required(form.state, "Province")],
-      ["zip", validateZip(form.zip)],
-    ]);
-  }
-
-  function validatePayment(): FieldErrors {
-    return collectErrors([
-      ["cardName", validateName(form.cardName, "Name on card")],
-      ["cardNumber", validateCardNumber(form.cardNumber)],
-      ["expiry", validateCardExpiry(form.expiry)],
-      ["cvc", validateCvc(form.cvc)],
+      ["zip", validateZip(form.zip, true)],
     ]);
   }
 
@@ -145,7 +144,7 @@ export default function CheckoutPage() {
       return;
     }
     setStep("payment");
-    toast.info("Payment", "Secure checkout — almost there.");
+    toast.info("Payment", "Cash on Delivery is ready — or choose another option.");
   }
 
   async function placeOrder(e: FormEvent) {
@@ -156,11 +155,15 @@ export default function CheckoutPage() {
       toast.error("Cart is empty", "Add a product before checking out.");
       return;
     }
-    const nextErrors = validatePayment();
+
+    const infoErrors = validateInformation();
+    const shipErrors = validateShipping();
+    const nextErrors = { ...infoErrors, ...shipErrors };
     setErrors(nextErrors);
     const message = firstError(nextErrors);
     if (message) {
-      toast.error("Check payment", message);
+      toast.error("Check your details", message);
+      setStep(Object.keys(infoErrors).length ? "information" : "shipping");
       return;
     }
 
@@ -170,27 +173,23 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: userId ?? undefined,
-          subtotalCents: totalCents,
-          shippingCents,
-          totalCents: grandTotal,
           shippingAddress: {
             email: form.email.trim(),
             phone: form.phone.trim(),
             firstName: form.firstName.trim(),
             lastName: form.lastName.trim(),
             name: `${form.firstName.trim()} ${form.lastName.trim()}`.trim(),
-            address: form.address.trim(),
-            apartment: form.apartment.trim() || undefined,
+            line1: form.address.trim(),
+            line2: form.apartment.trim() || undefined,
             city: form.city.trim(),
-            state: form.state.trim(),
-            zip: form.zip.trim(),
+            state: form.state.trim() || undefined,
+            postalCode: form.zip.trim() || "",
+            paymentMethod,
           },
           items: items.map((item) => ({
             variantId: item.variantId,
             productId: item.productId,
             quantity: item.quantity,
-            priceCents: item.priceCents,
           })),
         }),
       });
@@ -209,10 +208,10 @@ export default function CheckoutPage() {
       clearCart();
       toast.success(
         "Order placed",
-        `${data.orderNumber} — your Semzi ritual is on its way.`
+        `${data.orderNumber} — we’ll confirm by WhatsApp or phone.`
       );
       router.push(
-        `/order/success?order=${encodeURIComponent(data.orderNumber)}`
+        `/order/success?order=${encodeURIComponent(data.orderNumber)}&pay=${encodeURIComponent(paymentMethod)}`
       );
     } catch (err) {
       toast.error(
@@ -224,11 +223,19 @@ export default function CheckoutPage() {
     }
   }
 
+  const placeLabel =
+    paymentMethod === "cod"
+      ? `Place COD order · ${formatPkr(grandTotal)}`
+      : `Place order · ${formatPkr(grandTotal)}`;
+
   return (
     <>
       <Navbar />
       <main className="min-h-screen bg-background pt-20">
-        <section className="relative overflow-hidden py-12 lg:py-16">
+        <section
+          data-scroll-skip
+          className="relative overflow-hidden py-12 lg:py-16"
+        >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(201,163,107,0.12),transparent_50%)]" />
 
           <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
@@ -240,7 +247,7 @@ export default function CheckoutPage() {
               Back to Cart
             </Link>
 
-            <Reveal className="mb-10 space-y-3 text-center">
+            <div data-scroll-reveal className="mb-10 space-y-3 text-center">
               <p className="text-xs uppercase tracking-[0.2em] text-accent">
                 Secure Checkout
               </p>
@@ -248,9 +255,10 @@ export default function CheckoutPage() {
                 Complete Your Order
               </h1>
               <p className="mx-auto max-w-md text-sm text-foreground-muted">
-                Enter your details below. We deliver across Pakistan with care.
+                Guest checkout welcome — no account required. We deliver across
+                Pakistan with care.
               </p>
-            </Reveal>
+            </div>
 
             <div className="mb-10 flex items-center justify-center gap-2">
               {steps.map((s, i) => (
@@ -302,6 +310,19 @@ export default function CheckoutPage() {
                           We&apos;ll use these to confirm and deliver your order.
                         </p>
                       </div>
+
+                      {!isSignedIn && (
+                        <p className="rounded-lg border border-border bg-surface-muted/60 px-3 py-2.5 text-xs text-foreground-muted">
+                          Already have an account?{" "}
+                          <Link
+                            href="/sign-in"
+                            className="font-medium text-accent-strong hover:underline"
+                          >
+                            Sign in
+                          </Link>{" "}
+                          — or continue as a guest.
+                        </p>
+                      )}
 
                       <div className="grid gap-4 sm:grid-cols-2">
                         <FormField
@@ -367,6 +388,7 @@ export default function CheckoutPage() {
                           type="tel"
                           name="phone"
                           autoComplete="tel"
+                          required
                           value={form.phone}
                           onChange={(e) => setField("phone", e.target.value)}
                           aria-invalid={!!errors.phone}
@@ -447,7 +469,7 @@ export default function CheckoutPage() {
                             className={inputClass(errors.city)}
                           />
                         </FormField>
-                        <FormField id="state" label="Province" error={errors.state}>
+                        <FormField id="state" label="Province (optional)">
                           <input
                             id="state"
                             type="text"
@@ -455,15 +477,15 @@ export default function CheckoutPage() {
                             autoComplete="address-level1"
                             value={form.state}
                             onChange={(e) => setField("state", e.target.value)}
-                            aria-invalid={!!errors.state}
-                            aria-describedby={
-                              errors.state ? "state-error" : undefined
-                            }
                             placeholder="Province"
-                            className={inputClass(errors.state)}
+                            className={inputClass()}
                           />
                         </FormField>
-                        <FormField id="zip" label="Postal code" error={errors.zip}>
+                        <FormField
+                          id="zip"
+                          label="Postal code (optional)"
+                          error={errors.zip}
+                        >
                           <input
                             id="zip"
                             type="text"
@@ -508,89 +530,39 @@ export default function CheckoutPage() {
                         <h2 className="font-serif text-2xl text-foreground">
                           Payment
                         </h2>
-                        <p className="flex items-center gap-1.5 text-sm text-foreground-muted">
-                          <ShieldCheck className="h-3.5 w-3.5 text-accent" />
-                          Encrypted and secure — your card details stay private.
+                        <p className="text-sm text-foreground-muted">
+                          Cash on Delivery is selected by default — pay when your
+                          order arrives.
                         </p>
                       </div>
 
-                      <FormField
-                        id="cardName"
-                        label="Name on card"
-                        error={errors.cardName}
-                      >
-                        <input
-                          id="cardName"
-                          type="text"
-                          name="cardName"
-                          autoComplete="cc-name"
-                          value={form.cardName}
-                          onChange={(e) => setField("cardName", e.target.value)}
-                          aria-invalid={!!errors.cardName}
-                          aria-describedby={
-                            errors.cardName ? "cardName-error" : undefined
-                          }
-                          placeholder="Name as it appears on card"
-                          className={inputClass(errors.cardName)}
-                        />
-                      </FormField>
+                      <PaymentMethodPicker
+                        value={paymentMethod}
+                        onChange={setPaymentMethod}
+                      />
 
-                      <FormField
-                        id="cardNumber"
-                        label="Card number"
-                        error={errors.cardNumber}
-                      >
-                        <input
-                          id="cardNumber"
-                          type="text"
-                          name="cardNumber"
-                          inputMode="numeric"
-                          autoComplete="cc-number"
-                          value={form.cardNumber}
-                          onChange={(e) => setField("cardNumber", e.target.value)}
-                          aria-invalid={!!errors.cardNumber}
-                          aria-describedby={
-                            errors.cardNumber ? "cardNumber-error" : undefined
-                          }
-                          placeholder="4242 4242 4242 4242"
-                          className={inputClass(errors.cardNumber)}
-                        />
-                      </FormField>
-
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <FormField id="expiry" label="Expiry" error={errors.expiry}>
-                          <input
-                            id="expiry"
-                            type="text"
-                            name="expiry"
-                            inputMode="numeric"
-                            autoComplete="cc-exp"
-                            value={form.expiry}
-                            onChange={(e) => setField("expiry", e.target.value)}
-                            aria-invalid={!!errors.expiry}
-                            aria-describedby={
-                              errors.expiry ? "expiry-error" : undefined
-                            }
-                            placeholder="MM / YY"
-                            className={inputClass(errors.expiry)}
-                          />
-                        </FormField>
-                        <FormField id="cvc" label="CVC" error={errors.cvc}>
-                          <input
-                            id="cvc"
-                            type="text"
-                            name="cvc"
-                            inputMode="numeric"
-                            autoComplete="cc-csc"
-                            value={form.cvc}
-                            onChange={(e) => setField("cvc", e.target.value)}
-                            aria-invalid={!!errors.cvc}
-                            aria-describedby={errors.cvc ? "cvc-error" : undefined}
-                            placeholder="123"
-                            className={inputClass(errors.cvc)}
-                          />
-                        </FormField>
+                      <div className="flex gap-2 rounded-xl border border-accent/25 bg-accent-subtle/30 px-4 py-3 text-sm text-foreground">
+                        <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent-strong" />
+                        <p>{paymentConfirmCopy(paymentMethod)}</p>
                       </div>
+
+                      <p className="text-xs leading-relaxed text-foreground-muted">
+                        By placing your order you agree to our{" "}
+                        <Link
+                          href="/terms"
+                          className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                        >
+                          Terms of Service
+                        </Link>{" "}
+                        and{" "}
+                        <Link
+                          href="/privacy"
+                          className="font-medium text-accent-strong underline-offset-2 hover:underline"
+                        >
+                          Privacy Policy
+                        </Link>
+                        .
+                      </p>
 
                       <div className="flex gap-3 pt-1">
                         <button
@@ -612,16 +584,14 @@ export default function CheckoutPage() {
                           whileTap={
                             submitting || items.length === 0 ? undefined : { scale: 0.98 }
                           }
-                          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent py-3.5 text-sm uppercase tracking-wider text-background shadow-[0_10px_30px_-12px_rgba(142,106,56,0.65)] transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+                          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-3.5 text-sm uppercase tracking-wider text-background shadow-[0_10px_30px_-12px_rgba(142,106,56,0.65)] transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {submitting ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : (
                             <Lock className="h-4 w-4" />
                           )}
-                          {submitting
-                            ? "Placing order…"
-                            : `Pay ${formatPkr(grandTotal)}`}
+                          {submitting ? "Placing order…" : placeLabel}
                         </motion.button>
                       </div>
                     </form>
@@ -690,10 +660,10 @@ export default function CheckoutPage() {
                       </span>
                     </div>
                   </div>
-                  <p className="flex items-start gap-2 text-xs leading-relaxed text-foreground-muted">
-                    <Lock className="mt-0.5 h-3 w-3 shrink-0 text-accent" />
-                    Free shipping on orders over PKR 5,000. Your payment is
-                    processed securely.
+                  <p className="text-xs leading-relaxed text-foreground-muted">
+                    Free delivery on orders over {formatFreeShippingThreshold()}.
+                    Pay with Cash on Delivery — we confirm by WhatsApp/phone before
+                    dispatch.
                   </p>
                 </div>
               </div>

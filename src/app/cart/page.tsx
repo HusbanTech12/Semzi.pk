@@ -57,7 +57,7 @@ export default function CartPage() {
       <Navbar />
       <main className="min-h-screen pt-20">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
-          <div className="mb-8 flex items-center justify-between">
+          <div data-scroll-reveal className="mb-8 flex items-center justify-between">
             <div>
               <h1 className="font-serif text-3xl text-foreground">Cart</h1>
               <p className="mt-1 text-sm text-foreground-muted">
@@ -89,8 +89,8 @@ export default function CartPage() {
             </div>
           )}
 
-          <div className="grid gap-12 lg:grid-cols-3">
-            <div className="space-y-4 lg:col-span-2">
+          <div data-scroll-reveal className="grid gap-12 lg:grid-cols-3">
+            <div data-scroll-skip className="space-y-4 lg:col-span-2">
               {items.map((item) => (
                 <motion.div
                   key={item.variantId}
@@ -183,6 +183,9 @@ export default function CartPage() {
                     </span>
                   </div>
                 </div>
+                <p className="rounded-lg bg-accent-subtle/50 px-3 py-2 text-xs leading-relaxed text-foreground-muted">
+                  Cash on Delivery available — pay when your order arrives.
+                </p>
                 <Link
                   href="/checkout"
                   className="block w-full rounded-lg bg-accent py-3 text-center text-sm uppercase tracking-wider text-background transition-all hover:bg-accent-strong"

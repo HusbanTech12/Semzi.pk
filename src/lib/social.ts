@@ -12,13 +12,13 @@ export type SocialPlatform = {
 export const socialPlatforms: SocialPlatform[] = [
   {
     name: "Instagram",
-    handle: "@semzipk",
+    handle: "@semzi._",
     href: contactLinks.instagram,
     description: "Bars, pours, and the Beach collection as it happens.",
   },
   {
     name: "Facebook",
-    handle: "Semzi Pk",
+    handle: "Semzi",
     href: contactLinks.facebook,
     description: "Drops, stories, and notes from the studio.",
   },

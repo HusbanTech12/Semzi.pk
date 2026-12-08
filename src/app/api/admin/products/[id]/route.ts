@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { isAdminAuthError, requireAdmin } from "@/lib/admin-auth";
 import {
   getAdminProductById,
   updateAdminProduct,
@@ -11,10 +11,8 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const gate = await requireAdmin();
+    if (isAdminAuthError(gate)) return gate.error;
 
     const { id } = await context.params;
     const productId = parseInt(id, 10);
@@ -36,10 +34,8 @@ export async function PUT(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const gate = await requireAdmin();
+    if (isAdminAuthError(gate)) return gate.error;
 
     const { id } = await context.params;
     const productId = parseInt(id, 10);
@@ -62,10 +58,8 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const gate = await requireAdmin();
+    if (isAdminAuthError(gate)) return gate.error;
 
     const { id } = await context.params;
     const productId = parseInt(id, 10);

@@ -26,15 +26,29 @@ export default function Navbar() {
   pathnameRef.current = pathname;
   const isHome = pathname === "/";
   const { fadeUp } = useAnimations();
-  const { isSignedIn } = useUser();
+  const { isSignedIn, user } = useUser();
   const { totalItems, openCart, hydrated } = useCart();
+  const adminIds = (process.env.NEXT_PUBLIC_ADMIN_USER_IDS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const showAdmin =
+    isSignedIn && !!user?.id && adminIds.includes(user.id);
 
   useEffect(() => {
     const handleScroll = () => {
       if (pathnameRef.current === "/") {
         const hero = document.getElementById("scroll-hero");
         if (hero) {
-          setScrolled(hero.getBoundingClientRect().bottom <= 88);
+          const announceOffset =
+            Number.parseFloat(
+              getComputedStyle(document.documentElement).getPropertyValue(
+                "--announcement-offset"
+              )
+            ) || 0;
+          setScrolled(
+            hero.getBoundingClientRect().bottom <= 88 + announceOffset
+          );
           return;
         }
       }
@@ -70,7 +84,7 @@ export default function Navbar() {
     <>
       <motion.header
         {...fadeUp}
-        className={`fixed top-0 right-0 left-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
+        className={`fixed top-[var(--announcement-offset,0px)] right-0 left-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter,top] duration-300 ${
           transparent
             ? "border-b border-transparent bg-transparent"
             : frosted
@@ -89,14 +103,14 @@ export default function Navbar() {
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
-              href={isSignedIn ? "/shop" : "/sign-up"}
+              href={isSignedIn ? "/account" : "/shop"}
               className={`inline-flex items-center rounded-xl px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-all duration-300 sm:px-5 ${
                 transparent
                   ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25"
                   : "bg-accent text-background hover:bg-accent-strong"
               }`}
             >
-              Get Started
+              {isSignedIn ? "Account" : "Shop"}
             </Link>
             <button
               type="button"
@@ -182,7 +196,11 @@ export default function Navbar() {
                   Navigate
                 </p>
                 <ul>
-                  {[...navLinks, ...(isSignedIn ? [{ label: "Admin", href: "/admin" }] : [])].map(
+                  {[
+                    ...navLinks,
+                    ...(isSignedIn ? [{ label: "Account", href: "/account" }] : []),
+                    ...(showAdmin ? [{ label: "Admin", href: "/admin" }] : []),
+                  ].map(
                     (link, i) => {
                       const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
                       return (

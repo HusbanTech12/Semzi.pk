@@ -8,7 +8,6 @@ import Navbar from "@/components/Header";
 import Footer from "@/components/Footer";
 import CollectionBanner from "@/components/CollectionBanner";
 import ProductCard from "@/components/ProductCard";
-import Reveal from "@/components/Reveal";
 import {
   getCollectionBySlug,
   getProductsByCollection,
@@ -42,7 +41,7 @@ export default function CollectionDetailPage({
         />
 
         <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-          <Reveal className="mb-12 space-y-4 text-center">
+          <div data-scroll-reveal className="mb-12 space-y-4 text-center">
             <Link
               href="/collections"
               className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground-muted transition-colors hover:text-accent"
@@ -59,37 +58,47 @@ export default function CollectionDetailPage({
             <p className="mx-auto max-w-2xl text-foreground-muted">
               {collection.description}
             </p>
-          </Reveal>
+          </div>
 
           {collectionProducts.length === 0 ? (
-            <div className="py-24 text-center">
+            <div data-scroll-reveal className="py-24 text-center">
               <p className="text-foreground-muted">
                 No products in this collection yet.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3">
+            <div
+              data-scroll-grid
+              className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3"
+            >
               {collectionProducts.map((product, i) => (
                 <ProductCard
                   key={product.id}
                   product={product}
                   priority={i < 3}
+                  animateEntrance={false}
                 />
               ))}
             </div>
           )}
 
           {otherCollections.length > 0 && (
-            <div className="mt-20 border-t border-border/50 pt-16">
-              <Reveal className="mb-8 text-center">
+            <div
+              data-scroll-reveal
+              className="mt-20 border-t border-border/50 pt-16"
+            >
+              <div className="mb-8 text-center">
                 <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">
                   Continue Exploring
                 </p>
                 <h3 className="mt-2 font-serif text-2xl text-foreground">
                   Other Collections
                 </h3>
-              </Reveal>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              </div>
+              <div
+                data-scroll-grid
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              >
                 {otherCollections.map((item) => (
                   <Link
                     key={item.slug}

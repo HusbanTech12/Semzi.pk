@@ -15,6 +15,10 @@ function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderNumber =
     searchParams.get("order")?.trim() || "SEMZI-PENDING";
+  const paymentMethod = searchParams.get("pay")?.trim() || "cod";
+  const isCod = paymentMethod === "cod";
+  const isUblCard =
+    paymentMethod === "ubl_card" || paymentMethod === "card";
   const [copied, setCopied] = useState(false);
 
   async function copyOrderNumber() {
@@ -29,7 +33,10 @@ function OrderSuccessContent() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-24 text-center lg:px-8">
+    <div
+      data-scroll-reveal
+      className="mx-auto max-w-2xl px-6 py-24 text-center lg:px-8"
+    >
       <motion.div {...fadeUp} className="space-y-8">
         <motion.div
           initial={{ scale: 0 }}
@@ -42,11 +49,14 @@ function OrderSuccessContent() {
 
         <div className="space-y-2">
           <h1 className="font-serif text-3xl text-foreground md:text-4xl">
-            Order Confirmed
+            Order Received
           </h1>
           <p className="text-foreground-muted">
-            Thank you for your order. It&apos;s saved and we&apos;ll start
-            preparing it shortly.
+            {isCod
+              ? "Thank you. Your Cash on Delivery order is pending — we confirm by WhatsApp or phone before dispatch."
+              : isUblCard
+                ? "Thank you. Your UBL Bank Card order is pending — we’ll send a secure UBL payment link on WhatsApp before dispatch."
+                : "Thank you. Your order is pending — we’ll share payment details and confirm by WhatsApp or phone before dispatch."}
           </p>
         </div>
 
@@ -73,20 +83,22 @@ function OrderSuccessContent() {
             <li className="flex gap-2">
               <span className="font-mono text-accent">1.</span>
               <span>
-                We&apos;ll carefully hand-pack your order within 1–2 business
-                days.
+                We confirm your order by WhatsApp or phone before packing.
               </span>
             </li>
             <li className="flex gap-2">
               <span className="font-mono text-accent">2.</span>
               <span>
-                You&apos;ll receive a shipping confirmation with tracking
-                information.
+                {isCod
+                  ? "Pay in cash when your order arrives."
+                  : isUblCard
+                    ? "Pay with your UBL debit/credit card using the secure UBL link we send, then we dispatch."
+                    : "Complete payment using the details we send, then we dispatch."}
               </span>
             </li>
             <li className="flex gap-2">
               <span className="font-mono text-accent">3.</span>
-              <span>Expected delivery within 5–7 business days.</span>
+              <span>Expected delivery within 3–7 business days across Pakistan.</span>
             </li>
           </ol>
         </div>

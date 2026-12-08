@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { DM_Sans, Playfair_Display, Instrument_Serif } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { CartProvider } from "@/context/cart-context";
+import AnnouncementBar from "@/components/AnnouncementBar";
+import SmoothScrollProvider from "@/components/SmoothScrollProvider";
+import PageScrollReveal from "@/components/PageScrollReveal";
 import ChatWidget from "@/components/ChatWidget";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 import Toaster from "@/components/Toaster";
@@ -69,6 +72,9 @@ export default function RootLayout({
       >
         <body className="min-h-full">
           <CartProvider>
+            <SmoothScrollProvider />
+            <PageScrollReveal />
+            <AnnouncementBar />
             <div className="page-shell">{children}</div>
             <WhatsAppWidget />
             <ChatWidget />

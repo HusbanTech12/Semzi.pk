@@ -1,24 +1,21 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { getOrdersByUser, createOrder } from "@/lib/db-queries";
+import { auth } from "@clerk/nextjs/server";
+import { getOrdersByUser } from "@/lib/db-queries";
 
-export async function GET(request: NextRequest) {
-  const userId = request.nextUrl.searchParams.get("userId");
-
+/** List orders for the signed-in user only. Order create goes through /api/checkout. */
+export async function GET() {
+  const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ orders: [] });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const orders = await getOrdersByUser(userId);
   return NextResponse.json({ orders });
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const orderId = await createOrder(body);
-    return NextResponse.json({ success: true, orderId });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, error: e.message }, { status: 500 });
-  }
+export async function POST() {
+  return NextResponse.json(
+    { error: "Use POST /api/checkout to place orders" },
+    { status: 405 }
+  );
 }

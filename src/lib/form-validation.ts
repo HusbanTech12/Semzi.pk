@@ -37,11 +37,15 @@ export function validatePhone(value: string, optional = true): string | null {
   return null;
 }
 
-export function validateZip(value: string): string | null {
-  const empty = required(value, "ZIP / postal code");
-  if (empty) return empty;
+export function validateZip(
+  value: string,
+  optional = false
+): string | null {
+  if (!value.trim()) {
+    return optional ? null : "ZIP / postal code is required.";
+  }
   if (!/^[A-Za-z0-9\s-]{3,12}$/.test(value.trim())) {
-    return "Enter a valid ZIP / postal code.";
+    return "Enter a valid postal code.";
   }
   return null;
 }

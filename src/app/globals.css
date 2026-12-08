@@ -70,6 +70,22 @@
     overflow-x: clip;
     min-height: 100%;
   }
+  :root {
+    --announcement-offset: 0px;
+  }
+  /* Lenis sitewide smooth scroll (SmoothScrollProvider) — avoid CSS scroll-behavior conflict */
+  html.site-lenis {
+    scroll-padding-top: calc(var(--announcement-offset, 0px) + 5.5rem);
+  }
+  .home-landing {
+    overflow-x: clip;
+  }
+  /* Keep primary page content above fixed WhatsApp + chat FABs on short viewports */
+  @media (max-width: 639px) {
+    .page-shell > *:last-child {
+      scroll-padding-bottom: 5.5rem;
+    }
+  }
   *:focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }

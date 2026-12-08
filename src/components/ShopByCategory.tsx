@@ -3,9 +3,9 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import Reveal from "./Reveal";
 import { collections, getProductsByCollection } from "@/lib/products";
 import { useAnimations } from "@/lib/animations";
+import ScrollStagger from "@/components/ScrollStagger";
 
 export default function ShopByCategory() {
   const { cardHover } = useAnimations();
@@ -13,24 +13,31 @@ export default function ShopByCategory() {
   return (
     <section className="bg-background py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <Reveal className="mb-14 space-y-3 text-center">
-          <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
-            Explore
-          </span>
-          <h2 className="font-serif text-3xl font-bold text-heading-gradient md:text-4xl">
-            Our Collections
-          </h2>
-          <p className="mx-auto max-w-xl text-sm font-medium text-foreground-muted">
-            Hydrating glycerin bars, botanical edits, cream soap radiance, and
-            hair rituals — each series crafted with care.
-          </p>
-        </Reveal>
+        <ScrollStagger className="mb-14 space-y-3 text-center" y={32}>
+          <div className="space-y-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
+              Explore
+            </span>
+            <h2 className="font-serif text-3xl font-bold text-heading-gradient md:text-4xl">
+              Our Collections
+            </h2>
+            <p className="mx-auto max-w-xl text-sm font-medium text-foreground-muted">
+              Hydrating glycerin bars, botanical edits, cream soap radiance, and
+              hair rituals — each series crafted with care.
+            </p>
+          </div>
+        </ScrollStagger>
 
-        <div className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {collections.map((collection, idx) => {
+        <ScrollStagger
+          className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          stagger={0.12}
+          y={48}
+          start="top 85%"
+        >
+          {collections.map((collection) => {
             const count = getProductsByCollection(collection.slug).length;
             return (
-              <Reveal key={collection.slug} delay={idx * 0.1} scale className="h-full">
+              <div key={collection.slug} className="h-full">
                 <motion.div {...cardHover} className="h-full">
                   <Link
                     href={`/collections/${collection.slug}`}
@@ -56,7 +63,7 @@ export default function ShopByCategory() {
                       </div>
                     </div>
                     <div className="flex flex-1 flex-col gap-3 p-4">
-                      <p className="min-h-10 text-sm font-medium leading-snug text-foreground-muted line-clamp-2">
+                      <p className="line-clamp-2 min-h-10 text-sm font-medium leading-snug text-foreground-muted">
                         {collection.tagline}
                       </p>
                       <span className="mt-auto inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-accent transition-all group-hover:gap-2.5">
@@ -78,13 +85,13 @@ export default function ShopByCategory() {
                     </div>
                   </Link>
                 </motion.div>
-              </Reveal>
+              </div>
             );
           })}
-        </div>
+        </ScrollStagger>
 
-        <Reveal delay={0.35}>
-          <div className="mt-10 text-center">
+        <ScrollStagger className="mt-10 text-center" y={24} start="top 92%">
+          <div>
             <Link
               href="/collections"
               className="inline-flex items-center gap-2 rounded-lg border border-foreground/20 bg-surface px-8 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-foreground shadow-sm transition-all duration-300 hover:border-accent hover:bg-accent/10 hover:text-accent-strong hover:shadow-[0_0_24px_-4px_rgba(201,163,107,0.45)]"
@@ -105,7 +112,7 @@ export default function ShopByCategory() {
               </svg>
             </Link>
           </div>
-        </Reveal>
+        </ScrollStagger>
       </div>
     </section>
   );

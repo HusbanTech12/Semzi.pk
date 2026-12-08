@@ -18,13 +18,13 @@ export default function Reveal({
   className,
   delay = 0,
   direction = "up",
-  duration = 0.55,
+  duration = 0.7,
   once = true,
   scale = false,
 }: Props) {
   const ref = useRef(null);
   const prefersReducedMotion = useReducedMotion();
-  const inView = useInView(ref, { once, margin: "-60px", amount: 0.2 });
+  const inView = useInView(ref, { once, margin: "-80px 0px", amount: 0.18 });
 
   if (prefersReducedMotion) {
     return (
@@ -41,10 +41,10 @@ export default function Reveal({
   }
 
   const directionOffset = {
-    up: { y: 40 },
-    down: { y: -40 },
-    left: { x: 48 },
-    right: { x: -48 },
+    up: { y: 48 },
+    down: { y: -48 },
+    left: { x: 56 },
+    right: { x: -56 },
     none: {},
   };
 
@@ -55,7 +55,7 @@ export default function Reveal({
       initial={{
         opacity: 0,
         ...directionOffset[direction],
-        ...(scale ? { scale: 0.94 } : {}),
+        ...(scale ? { scale: 0.95 } : {}),
       }}
       animate={
         inView
@@ -63,7 +63,7 @@ export default function Reveal({
           : {
               opacity: 0,
               ...directionOffset[direction],
-              ...(scale ? { scale: 0.94 } : {}),
+              ...(scale ? { scale: 0.95 } : {}),
             }
       }
       transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}

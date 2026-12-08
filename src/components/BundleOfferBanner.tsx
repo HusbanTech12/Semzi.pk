@@ -1,0 +1,97 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { useAnimations } from "@/lib/animations";
+import ScrollStagger from "@/components/ScrollStagger";
+
+const TIERS = [
+  { name: "Duo", price: "PKR 1,299", note: "Two bars" },
+  { name: "Trio", price: "PKR 1,899", note: "Three bars" },
+  { name: "Discovery", price: "PKR 2,999", note: "Full set" },
+] as const;
+
+export default function BundleOfferBanner() {
+  const { cardHover } = useAnimations();
+
+  return (
+    <section className="bg-background py-16 lg:py-20">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-2xl border border-accent/25 bg-linear-to-br from-accent-subtle via-surface-muted to-accent/20">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-accent/20 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-accent-strong/15 blur-3xl"
+          />
+
+          <div className="relative grid gap-10 px-8 py-12 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-14 lg:px-14 lg:py-16">
+            <ScrollStagger
+              className="space-y-6 text-center lg:text-left"
+              y={36}
+            >
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent-strong">
+                    Build your set
+                  </span>
+                  <h2 className="font-serif text-3xl font-bold text-heading-gradient md:text-4xl">
+                    Duo, Trio &amp; Discovery
+                  </h2>
+                  <p className="mx-auto max-w-md text-sm font-medium leading-relaxed text-foreground-muted lg:mx-0">
+                    Mix bars for bath, body, and gifting. Start with bestsellers,
+                    then build the ritual that fits your skin.
+                  </p>
+                </div>
+
+                <div className="flex justify-center lg:justify-start">
+                  <Link
+                    href="/#best-sellers"
+                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-background transition-colors hover:bg-accent-strong"
+                  >
+                    Shop Best Sellers
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </ScrollStagger>
+
+            <div>
+              <ScrollStagger
+                className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3"
+                stagger={0.1}
+                y={32}
+                start="top 88%"
+              >
+                {TIERS.map((tier) => (
+                  <motion.div
+                    key={tier.name}
+                    {...cardHover}
+                    className="rounded-xl border border-border/60 bg-surface/80 px-4 py-4 text-center backdrop-blur-sm"
+                  >
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
+                      {tier.name}
+                    </p>
+                    <p className="mt-2 font-mono text-lg font-bold text-foreground">
+                      {tier.price}
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-foreground-muted">
+                      {tier.note}
+                    </p>
+                  </motion.div>
+                ))}
+              </ScrollStagger>
+              <p className="mt-4 text-center text-[11px] leading-relaxed text-foreground-muted lg:text-left">
+                Illustrative set pricing — confirm at checkout. Free delivery
+                from PKR 2,500.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

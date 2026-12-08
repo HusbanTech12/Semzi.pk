@@ -1,13 +1,11 @@
 import { NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { isAdminAuthError, requireAdmin } from "@/lib/admin-auth";
 import { getAdminProducts, createAdminProduct } from "@/lib/admin-queries";
 
 export async function GET() {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const gate = await requireAdmin();
+    if (isAdminAuthError(gate)) return gate.error;
 
     const products = await getAdminProducts();
     return NextResponse.json({ products });
@@ -19,10 +17,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const gate = await requireAdmin();
+    if (isAdminAuthError(gate)) return gate.error;
 
     const body = await request.json();
     const product = await createAdminProduct(body);

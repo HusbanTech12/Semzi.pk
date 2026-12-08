@@ -15,9 +15,15 @@ import type { Product } from "@/lib/products";
 interface ProductCardProps {
   product: Product;
   priority?: boolean;
+  /** When false, skip whileInView entrance (parent stagger owns it). */
+  animateEntrance?: boolean;
 }
 
-export default function ProductCard({ product, priority }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  priority,
+  animateEntrance = true,
+}: ProductCardProps) {
   const [wishlisted, setWishlisted] = useState(false);
   const [imgIndex, setImgIndex] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
@@ -50,7 +56,7 @@ export default function ProductCard({ product, priority }: ProductCardProps) {
 
   return (
     <motion.article
-      {...scaleInView}
+      {...(animateEntrance ? scaleInView : {})}
       onMouseEnter={() => {
         if (hasMultipleImages) setImgIndex(1);
       }}

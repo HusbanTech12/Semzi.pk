@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Minus, Plus, ShoppingBag, ChevronLeft, Check } from "lucide-react";
-import { useCart } from "@/context/cart-context";
+import { formatPkr, useCart } from "@/context/cart-context";
 import Navbar from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
@@ -16,6 +16,11 @@ import IngredientList from "@/components/IngredientList";
 import CautionNotice from "@/components/CautionNotice";
 import { useProduct, useProducts } from "@/lib/use-products";
 import { useAnimations } from "@/lib/animations";
+import {
+  FREE_SHIPPING_THRESHOLD_CENTS,
+  SHIPPING_CENTS,
+  formatFreeShippingThreshold,
+} from "@/lib/commerce";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -118,7 +123,10 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             Back to Shop
           </Link>
 
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
+          <div
+            data-scroll-reveal
+            className="grid lg:grid-cols-2 gap-12 lg:gap-16"
+          >
             <motion.div {...fadeUp} className="space-y-4">
               <div className="relative aspect-4/5 rounded-lg overflow-hidden bg-surface-muted">
                 <Image
@@ -218,6 +226,22 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 </button>
               </div>
 
+              <div className="space-y-2 rounded-xl border border-border bg-surface-muted/40 px-4 py-3 text-sm text-foreground-muted">
+                <p>
+                  <span className="font-medium text-foreground">Delivery:</span>{" "}
+                  {formatPkr(SHIPPING_CENTS)} — free on orders over{" "}
+                  {formatFreeShippingThreshold()}
+                  {product.priceCents >= FREE_SHIPPING_THRESHOLD_CENTS
+                    ? " (this bar qualifies alone)."
+                    : `. Add ${formatPkr(FREE_SHIPPING_THRESHOLD_CENTS - product.priceCents)} more for free delivery.`}
+                </p>
+                <p>
+                  <span className="font-medium text-foreground">Cash on Delivery</span>{" "}
+                  — pay when your order arrives. We confirm by WhatsApp/phone
+                  before dispatch.
+                </p>
+              </div>
+
               <div>
                 <div className="flex border-b border-border" role="tablist" aria-label="Product details">
                   {tabs.map((tab) => (
@@ -289,9 +313,16 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               <h2 className="font-serif text-2xl text-foreground mb-8">
                 Complete the Collection
               </h2>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+              <div
+                data-scroll-grid
+                className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10"
+              >
                 {related.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    animateEntrance={false}
+                  />
                 ))}
               </div>
             </section>
@@ -302,7 +333,10 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       {mounted &&
         showStickyCart &&
         createPortal(
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 lg:hidden">
+          <div
+            data-scroll-skip
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-50 lg:hidden"
+          >
             <div className="pointer-events-auto border-t border-border bg-surface/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_-12px_rgba(28,22,18,0.25)] backdrop-blur-md">
               <div className="mx-auto flex max-w-7xl items-center gap-4 px-6">
                 <PriceDisplay

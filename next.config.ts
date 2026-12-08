@@ -29,6 +29,11 @@ const nextConfig: NextConfig = {
         destination: "/collections",
         permanent: true,
       },
+      {
+        source: "/size-guide",
+        destination: "/which-soap",
+        permanent: true,
+      },
     ];
   },
 };

@@ -10,6 +10,10 @@ import {
   type ReactNode,
 } from "react";
 import type { Product } from "@/lib/products";
+import {
+  FREE_SHIPPING_THRESHOLD_CENTS,
+  SHIPPING_CENTS,
+} from "@/lib/commerce";
 import { toast } from "@/lib/toast";
 
 export interface CartItem {
@@ -52,10 +56,9 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY = "semzi-cart";
-/** PKR 5,000 free shipping (prices stored as paise / cents). */
-const FREE_SHIPPING_THRESHOLD = 500_000;
-const SHIPPING_CENTS = 80_000; // PKR 800
+/** v2: stores real variant IDs (not product IDs). */
+const STORAGE_KEY = "semzi-cart-v2";
+const FREE_SHIPPING_THRESHOLD = FREE_SHIPPING_THRESHOLD_CENTS;
 
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
@@ -141,10 +144,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const toggleCart = useCallback(() => setIsCartOpen((open) => !open), []);
 
   const addItem = useCallback((product: Product, quantity = 1) => {
+    const variantId = product.variantId ?? product.id;
     dispatch({
       type: "ADD_ITEM",
       payload: {
-        variantId: product.id,
+        variantId,
         productId: product.id,
         slug: product.slug,
         name: product.name,

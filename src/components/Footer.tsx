@@ -2,9 +2,17 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ChevronRight, Mail, Phone } from "lucide-react";
+import {
+  Banknote,
+  ChevronRight,
+  CreditCard,
+  Mail,
+  Phone,
+  Smartphone,
+} from "lucide-react";
 import { useAnimations } from "@/lib/animations";
 import { contactInfo, contactLinks } from "@/lib/contact";
+import { collections } from "@/lib/products";
 import { socialPlatforms } from "@/lib/social";
 import { toast } from "@/lib/toast";
 import SocialGlyph from "@/components/SocialGlyph";
@@ -14,23 +22,32 @@ const footerLinks = {
   Shop: [
     { label: "All Products", href: "/shop" },
     { label: "Our Collections", href: "/collections" },
-    { label: "Hydrating Glycerin Bars", href: "/collections/hydrating-glycerin-bars" },
-    { label: "Hair Rituals", href: "/collections/hair-rituals" },
+    ...collections.map((c) => ({
+      label: c.name,
+      href: `/collections/${c.slug}`,
+    })),
+    { label: "Gift Sets", href: "/shop" },
   ],
   Company: [
-    { label: "Our Ethos", href: "/about" },
+    { label: "About", href: "/about" },
     { label: "Social", href: "/social" },
-    { label: "Botanical Edits", href: "/collections/botanical-edits" },
-    { label: "Radiance Cream Soap", href: "/collections/radiance-cream-soap" },
     { label: "Contact", href: "/contact" },
   ],
   Support: [
     { label: "FAQ", href: "/faq" },
     { label: "Shipping & Returns", href: "/shipping" },
-    { label: "Contact", href: "/contact" },
-    { label: "Size Guide", href: "/size-guide" },
+    { label: "Which soap is right for me?", href: "/which-soap" },
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms of Service", href: "/terms" },
   ],
 };
+
+const paymentMethods = [
+  { label: "COD", icon: Banknote },
+  { label: "JazzCash", icon: Smartphone },
+  { label: "Easypaisa", icon: Smartphone },
+  { label: "Card", icon: CreditCard },
+] as const;
 
 export default function Footer() {
   const { fadeUp } = useAnimations();
@@ -55,8 +72,8 @@ export default function Footer() {
               />
             </Link>
             <p className="max-w-sm text-sm font-medium leading-relaxed text-white/90">
-              Handmade natural soap, crafted with patience and care. Nothing harsh.
-              Nothing synthetic. Just honest ingredients you can trust.
+              Handmade natural soap, crafted with patience and care. Nothing harsh
+              — just simple, skin-friendly ingredients you can trust.
             </p>
 
             <ul className="space-y-2.5 text-sm font-medium text-white/90">
@@ -165,20 +182,44 @@ export default function Footer() {
 
         <motion.div
           {...fadeUp}
-          className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/20 pb-8 pt-8 sm:flex-row"
+          className="mt-16 border-t border-white/20 pt-8"
         >
-          <p className="text-xs text-white/65">
-            &copy; 2026 Semzi. All rights reserved.
-          </p>
-          <div className="flex gap-6 text-xs text-white/65">
-            <Link href="#" className="group relative transition-colors duration-300 hover:text-accent">
-              Privacy Policy
-              <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
-            </Link>
-            <Link href="#" className="group relative transition-colors duration-300 hover:text-accent">
-              Terms of Service
-              <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
-            </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+            <p className="mr-2 w-full text-center text-[10px] font-bold uppercase tracking-widest text-white/55 sm:mr-3 sm:w-auto sm:text-left">
+              We accept
+            </p>
+            {paymentMethods.map(({ label, icon: Icon }) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/90"
+              >
+                <Icon className="h-3.5 w-3.5 text-accent" aria-hidden />
+                {label}
+              </span>
+            ))}
+          </div>
+
+          {/* Extra bottom padding clears fixed WhatsApp (left) + chat (right) FABs */}
+          <div className="mt-8 flex flex-col items-center justify-between gap-4 pb-24 sm:flex-row sm:px-16 sm:pb-10">
+            <p className="text-xs text-white/65">
+              &copy; 2026 Semzi. All rights reserved.
+            </p>
+            <div className="flex gap-6 text-xs text-white/65">
+              <Link
+                href="/privacy"
+                className="group relative transition-colors duration-300 hover:text-accent"
+              >
+                Privacy Policy
+                <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+              </Link>
+              <Link
+                href="/terms"
+                className="group relative transition-colors duration-300 hover:text-accent"
+              >
+                Terms of Service
+                <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-accent transition-all duration-300 group-hover:w-full" />
+              </Link>
+            </div>
           </div>
         </motion.div>
       </div>

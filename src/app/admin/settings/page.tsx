@@ -248,7 +248,7 @@ export default function AdminSettings() {
                   <label className="text-xs text-white/40 uppercase tracking-wider">Free Shipping Threshold</label>
                   <input
                     type="number"
-                    defaultValue="5000"
+                    defaultValue="250000"
                     className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-[#C79A56]/50 transition-all"
                   />
                   <p className="text-[10px] text-white/20">In cents (5000 = ₨50)</p>

@@ -7,7 +7,6 @@ import Navbar from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import { useProducts } from "@/lib/use-products";
-import { useAnimations } from "@/lib/animations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collections } from "@/lib/products";
 
@@ -115,7 +114,6 @@ export default function ShopPage() {
     collection: [],
   });
   const { products, loading } = useProducts();
-  const { fadeUp } = useAnimations();
 
   const collectionOptions = useMemo(() => {
     const fromProducts = products
@@ -159,7 +157,7 @@ export default function ShopPage() {
       <Navbar />
       <main className="pt-20">
         <div className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
-          <motion.div {...fadeUp} className="mb-8">
+          <div data-scroll-reveal className="mb-8">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h1 className="font-serif text-3xl text-foreground md:text-4xl">Shop</h1>
@@ -178,9 +176,9 @@ export default function ShopPage() {
                 </button>
               )}
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div {...fadeUp} className="mb-8">
+          <div data-scroll-skip className="mb-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <DropdownFilter
                 label="Collection"
@@ -206,7 +204,7 @@ export default function ShopPage() {
                 ))}
               </div>
             )}
-          </motion.div>
+          </div>
 
           {loading ? (
             <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3">
@@ -220,7 +218,7 @@ export default function ShopPage() {
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-24 text-center">
+            <div data-scroll-reveal className="py-24 text-center">
               <p className="text-foreground-muted">No products match your filters.</p>
               <button
                 type="button"
@@ -231,9 +229,17 @@ export default function ShopPage() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3">
+            <div
+              data-scroll-grid
+              className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-3"
+            >
               {filtered.map((product, i) => (
-                <ProductCard key={product.id} product={product} priority={i < 3} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={i < 3}
+                  animateEntrance={false}
+                />
               ))}
             </div>
           )}

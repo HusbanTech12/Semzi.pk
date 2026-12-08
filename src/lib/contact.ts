@@ -5,9 +5,9 @@ export const contactInfo = {
   phoneE164: "923312130955",
   email: "semzipk@gmail.com",
   studio: "Formulated in Pakistan",
-  instagram:
-    "https://www.instagram.com/semzipk?utm_source=qr&stkn=MW11dWRiZ2R4dWNpaQ==",
-  facebook: "https://www.facebook.com/share/1BtYLzM3Ye/",
+  /** Clean profile URLs — no tracking params */
+  instagram: "https://www.instagram.com/semzi._/",
+  facebook: "https://www.facebook.com/profile.php?id=61597387223818",
 } as const;
 
 export const contactLinks = {

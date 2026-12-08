@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
-  AnimatePresence,
   motion,
   useScroll,
   useTransform,
@@ -11,7 +11,6 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import BrandLoader from "@/components/BrandLoader";
 import { useAnimations } from "@/lib/animations";
 
 function useIsTouchDevice() {
@@ -44,10 +43,8 @@ export default function Hero() {
   const durationRef = useRef(0);
   const targetProgressRef = useRef(0);
 
+  const [mountVideo, setMountVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
-  const [minTimeElapsed, setMinTimeElapsed] = useState(false);
-  const showLoader = !videoReady || !minTimeElapsed;
-  const headingReady = !showLoader;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -56,13 +53,28 @@ export default function Hero() {
 
   const progressWidth = useTransform(scrollYProgress, [0, 0.92], ["0%", "100%"]);
 
+  // Defer video until after first paint so the poster + copy are LCP-friendly.
   useEffect(() => {
-    const holdMs = prefersReducedMotion ? 400 : 1600;
-    const timer = window.setTimeout(() => setMinTimeElapsed(true), holdMs);
-    return () => window.clearTimeout(timer);
-  }, [prefersReducedMotion]);
+    const start = () => setMountVideo(true);
+    const win = window as Window & {
+      requestIdleCallback?: (
+        cb: IdleRequestCallback,
+        opts?: IdleRequestOptions
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === "function") {
+      const idleId = win.requestIdleCallback(start, { timeout: 900 });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+
+    const timeoutId = window.setTimeout(start, 120);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   useEffect(() => {
+    if (!mountVideo) return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -117,7 +129,7 @@ export default function Hero() {
       video.removeEventListener("loadeddata", markReady);
       video.removeEventListener("playing", markReady);
     };
-  }, [useAutoplay]);
+  }, [mountVideo, useAutoplay]);
 
   useMotionValueEvent(scrollYProgress, "change", (progress) => {
     if (useAutoplay) return;
@@ -125,7 +137,7 @@ export default function Hero() {
   });
 
   useEffect(() => {
-    if (useAutoplay) return;
+    if (!mountVideo || useAutoplay) return;
     const video = videoRef.current;
     if (!video) return;
 
@@ -149,7 +161,7 @@ export default function Hero() {
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [useAutoplay]);
+  }, [mountVideo, useAutoplay]);
 
   return (
     <section
@@ -158,58 +170,68 @@ export default function Hero() {
       aria-label="Semzi Beach Collection film"
       className={useAutoplay ? "relative h-screen" : "relative h-[200vh]"}
     >
-      <div className="sticky top-0 h-screen overflow-hidden bg-foreground">
-        <AnimatePresence>
-          {showLoader && (
-            <motion.div
-              className="absolute inset-0 z-30"
-              initial={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <BrandLoader className="h-full w-full" label="Loading Semzi film" />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop={useAutoplay}
-          playsInline
-          preload="auto"
-          controls={false}
-          disablePictureInPicture
-          poster="/videos/soap-preview.jpg"
-          className="absolute inset-0 h-full w-full object-cover [&::-webkit-media-controls]:hidden [&::-webkit-media-controls-start-playback-button]:hidden [&::-webkit-media-controls-enclosure]:hidden"
-        >
-          <source src="/videos/Soap1.mp4" type="video/mp4" />
-        </video>
-
-        {/* Soft left vignette so white copy stays readable over the film */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-linear-to-r from-foreground/75 via-foreground/35 to-transparent sm:via-foreground/25"
+      <div className="relative sticky top-0 h-screen overflow-hidden bg-foreground">
+        {/* Poster paints first; video fades in when ready */}
+        <Image
+          src="/videos/soap-preview.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className={`absolute inset-0 object-cover transition-opacity duration-700 ${
+            videoReady ? "opacity-0" : "opacity-100"
+          }`}
         />
 
-        {/* Heading — slides in from left after the brand loader exits */}
+        {mountVideo && (
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            loop={useAutoplay}
+            playsInline
+            preload="metadata"
+            controls={false}
+            disablePictureInPicture
+            poster="/videos/soap-preview.jpg"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 [&::-webkit-media-controls]:hidden [&::-webkit-media-controls-start-playback-button]:hidden [&::-webkit-media-controls-enclosure]:hidden ${
+              videoReady ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <source src="/videos/Soap1.mp4" type="video/mp4" />
+          </video>
+        )}
+
+        {/* Stronger on mobile so white copy stays readable over the film */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-foreground/70 via-foreground/45 to-foreground/55 sm:bg-linear-to-r sm:from-foreground/75 sm:via-foreground/35 sm:to-transparent"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-linear-to-r from-foreground/55 via-transparent to-transparent sm:hidden"
+        />
+
         <div className="absolute inset-0 z-10 flex items-center overflow-hidden">
           <div className="w-full max-w-7xl pl-5 pr-6 pt-16 sm:pl-8 lg:pl-12 xl:pl-16">
-            <div className="max-w-lg space-y-6 sm:space-y-7">
+            <div className="max-w-lg space-y-5 sm:space-y-6">
               <motion.p
                 initial={fadeLeft.initial}
-                animate={headingReady ? fadeLeft.animate : fadeLeft.initial}
-                transition={{ ...(fadeLeft.transition ?? {}), delay: headingReady ? 0.08 : 0 }}
-                className="font-mono text-[11px] font-bold uppercase tracking-[0.28em] text-accent"
+                animate={fadeLeft.animate}
+                transition={{ ...(fadeLeft.transition ?? {}), delay: 0.08 }}
+                className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent"
               >
-                Handmade · Small Batch · Honest
+                Handmade · Honest
               </motion.p>
 
               <motion.h1
                 initial={fadeLeft.initial}
-                animate={headingReady ? fadeLeft.animate : fadeLeft.initial}
-                transition={{ ...(fadeLeft.transition ?? {}), duration: 0.85, delay: headingReady ? 0.2 : 0 }}
+                animate={fadeLeft.animate}
+                transition={{
+                  ...(fadeLeft.transition ?? {}),
+                  duration: 0.85,
+                  delay: 0.16,
+                }}
                 className="font-serif text-3xl font-bold leading-[1.2] sm:text-4xl lg:text-5xl"
               >
                 <span className="bg-linear-to-r from-white via-accent-subtle to-accent bg-clip-text text-transparent drop-shadow-[0_2px_24px_rgba(201,163,107,0.45)]">
@@ -223,25 +245,25 @@ export default function Hero() {
 
               <motion.p
                 initial={fadeLeft.initial}
-                animate={headingReady ? fadeLeft.animate : fadeLeft.initial}
-                transition={{ ...(fadeLeft.transition ?? {}), delay: headingReady ? 0.36 : 0 }}
-                className="mt-2 max-w-md text-sm font-medium leading-relaxed text-white/80 sm:mt-3 sm:text-base"
+                animate={fadeLeft.animate}
+                transition={{ ...(fadeLeft.transition ?? {}), delay: 0.28 }}
+                className="max-w-sm text-sm font-medium leading-relaxed text-white/85 sm:text-base"
               >
-                Handcrafted skin and hair care — an ancient craft, newly made,
-                honestly.
+                Small-batch bars for skin and hair — clean ingredients, no harsh
+                extras.
               </motion.p>
 
               <motion.div
                 initial={fadeLeft.initial}
-                animate={headingReady ? fadeLeft.animate : fadeLeft.initial}
-                transition={{ ...(fadeLeft.transition ?? {}), delay: headingReady ? 0.5 : 0 }}
-                className="flex flex-wrap items-center gap-3 pt-3 sm:pt-4"
+                animate={fadeLeft.animate}
+                transition={{ ...(fadeLeft.transition ?? {}), delay: 0.4 }}
+                className="flex flex-wrap items-center gap-3 pt-2 sm:pt-3"
               >
                 <Link
-                  href="/shop"
+                  href="/#best-sellers"
                   className="inline-flex items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-background transition-colors duration-300 hover:bg-accent-strong"
                 >
-                  Shop All
+                  Shop Best Sellers
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link

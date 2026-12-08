@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Mail, MapPin, Phone } from "lucide-react";
 import Navbar from "@/components/Header";
@@ -12,6 +13,7 @@ import SocialGlyph from "@/components/SocialGlyph";
 import { FormField, fieldClassName } from "@/components/FormField";
 import { useAnimations } from "@/lib/animations";
 import { contactInfo, contactLinks } from "@/lib/contact";
+import { faqs } from "@/lib/faqs";
 import type { SocialPlatformName } from "@/lib/social";
 import {
   collectErrors,
@@ -23,33 +25,6 @@ import {
 } from "@/lib/form-validation";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
-
-const faqs = [
-  {
-    q: "How long do your products last?",
-    a: "Our artisan soaps last 4-6 weeks with daily use when kept in a dry soap dish between uses. Shampoos should be used within 12 months of opening.",
-  },
-  {
-    q: "Are your products safe for sensitive skin?",
-    a: "Yes, our products are formulated with sensitive skin in mind. We avoid common irritants like sulfates, parabens, and synthetic fragrances. We always recommend a patch test before first use.",
-  },
-  {
-    q: "What is your shipping policy?",
-    a: "We offer free shipping on orders over PKR 5,000. Standard shipping takes 3–5 business days within Pakistan. Expedited options are available at checkout.",
-  },
-  {
-    q: "What is your return policy?",
-    a: "We stand by our products. If you're not satisfied, contact us within 30 days of delivery for a full refund or exchange. Products must be at least 75% unused.",
-  },
-  {
-    q: "Do you test on animals?",
-    a: "Never. Semzi is 100% cruelty-free. We never test on animals, and we only work with suppliers who share this commitment.",
-  },
-  {
-    q: "What does INCI mean on your labels?",
-    a: "INCI stands for International Nomenclature of Cosmetic Ingredients. It's the standard system for listing ingredients on cosmetic products. We list all our ingredients in INCI format for full transparency.",
-  },
-];
 
 type ContactDetail = {
   title: string;
@@ -82,14 +57,14 @@ const contactDetails: ContactDetail[] = [
   {
     socialGlyph: "Instagram",
     title: "Instagram",
-    body: "@semzipk",
+    body: "@semzi._",
     href: contactLinks.instagram,
     external: true,
   },
   {
     socialGlyph: "Facebook",
     title: "Facebook",
-    body: "Semzi Pk",
+    body: "Semzi",
     href: contactLinks.facebook,
     external: true,
   },
@@ -148,12 +123,15 @@ export default function ContactPage() {
     <>
       <Navbar />
       <main className="bg-background pt-20">
-        <section className="relative overflow-hidden py-20 lg:py-28">
+        <section
+          data-scroll-skip
+          className="relative overflow-hidden py-20 lg:py-28"
+        >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_10%,rgba(201,163,107,0.14),transparent_55%)]" />
           <div className="ambient-glow pointer-events-none absolute right-[12%] top-10 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
 
           <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
-            <Reveal className="mb-14 space-y-4 text-center">
+            <div data-scroll-reveal className="mb-14 space-y-4 text-center">
               <p className="text-xs uppercase tracking-[0.2em] text-accent">
                 Get in Touch
               </p>
@@ -164,9 +142,12 @@ export default function ContactPage() {
                 Have a question about ingredients, shipping, or just want to say hello?
                 Reach out — we reply within 24 hours.
               </p>
-            </Reveal>
+            </div>
 
-            <div className="mb-16 grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div
+              data-scroll-reveal
+              className="mb-16 grid items-center gap-10 lg:grid-cols-12 lg:gap-14"
+            >
               <Reveal direction="left" className="lg:col-span-5">
                 <GlowFrame className="aspect-4/3 shadow-xl shadow-foreground/5">
                   <Image
@@ -243,10 +224,14 @@ export default function ContactPage() {
               </Reveal>
             </div>
 
-            <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+            <div
+              data-scroll-reveal
+              className="grid gap-12 lg:grid-cols-2 lg:gap-16"
+            >
               <Reveal direction="left">
                 <motion.form
                   {...cardHover}
+                  data-scroll-skip
                   noValidate
                   className="space-y-4 rounded-2xl border border-border/70 bg-surface p-6 card-glow-brown sm:p-8"
                   onSubmit={handleContactSubmit}
@@ -326,13 +311,21 @@ export default function ContactPage() {
               </Reveal>
 
               <Reveal direction="right" className="space-y-6">
-                <h3 className="font-serif text-xl text-foreground">
-                  Frequently Asked Questions
-                </h3>
+                <div className="flex items-end justify-between gap-4">
+                  <h3 className="font-serif text-xl text-foreground">
+                    Frequently Asked Questions
+                  </h3>
+                  <Link
+                    href="/faq"
+                    className="shrink-0 text-sm font-medium text-accent-strong underline-offset-2 hover:underline"
+                  >
+                    View all
+                  </Link>
+                </div>
                 <div className="space-y-3">
-                  {faqs.map((faq, i) => (
+                  {faqs.slice(0, 6).map((faq, i) => (
                     <motion.div
-                      key={faq.q}
+                      key={faq.id}
                       {...cardHover}
                       className="overflow-hidden rounded-xl border border-border bg-surface card-glow-brown"
                     >
