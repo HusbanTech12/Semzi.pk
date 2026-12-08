@@ -4,8 +4,9 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { X, Minus, Plus, ShoppingBag } from "lucide-react";
+import { X, Minus, Plus, ShoppingBag, MessageCircle } from "lucide-react";
 import { formatPkr, useCart } from "@/context/cart-context";
+import { cartWhatsAppMessage, whatsappHref } from "@/lib/whatsapp";
 import PriceDisplay from "./PriceDisplay";
 
 export default function CartDrawer() {
@@ -15,14 +16,19 @@ export default function CartDrawer() {
     updateQuantity,
     totalItems,
     totalCents,
+    bundleDiscountCents,
+    payableCents,
     shippingCents,
     freeShippingThreshold,
     isCartOpen,
     closeCart,
   } = useCart();
 
-  const progress = Math.min((totalCents / freeShippingThreshold) * 100, 100);
-  const freeShippingRemaining = freeShippingThreshold - totalCents;
+  const progress = Math.min((payableCents / freeShippingThreshold) * 100, 100);
+  const freeShippingRemaining = freeShippingThreshold - payableCents;
+  const whatsappUrl = whatsappHref(
+    cartWhatsAppMessage(items, payableCents)
+  );
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -77,7 +83,7 @@ export default function CartDrawer() {
               </button>
             </div>
 
-            {totalCents > 0 && totalCents < freeShippingThreshold && (
+            {payableCents > 0 && payableCents < freeShippingThreshold && (
               <div className="border-b border-border bg-accent-subtle/50 px-6 py-3">
                 <div className="mb-1 flex justify-between text-xs text-foreground-muted">
                   <span>Free shipping</span>
@@ -90,6 +96,11 @@ export default function CartDrawer() {
                     className="h-full rounded-full bg-accent"
                   />
                 </div>
+              </div>
+            )}
+            {payableCents >= freeShippingThreshold && items.length > 0 && (
+              <div className="border-b border-border bg-success/10 px-6 py-2.5 text-xs font-medium text-success">
+                You’ve unlocked free delivery
               </div>
             )}
 
@@ -188,6 +199,14 @@ export default function CartDrawer() {
                   <span className="text-foreground-muted">Subtotal</span>
                   <span className="font-mono">{formatPkr(totalCents)}</span>
                 </div>
+                {bundleDiscountCents > 0 && (
+                  <div className="flex justify-between text-sm text-success">
+                    <span>Bundle savings</span>
+                    <span className="font-mono">
+                      −{formatPkr(bundleDiscountCents)}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm">
                   <span className="text-foreground-muted">Shipping</span>
                   <span className="font-mono">
@@ -197,7 +216,7 @@ export default function CartDrawer() {
                 <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
                   <span>Total</span>
                   <span className="font-mono">
-                    {formatPkr(totalCents + shippingCents)}
+                    {formatPkr(payableCents + shippingCents)}
                   </span>
                 </div>
                 <p className="rounded-lg bg-accent-subtle/50 px-3 py-2 text-xs leading-relaxed text-foreground-muted">
@@ -210,6 +229,16 @@ export default function CartDrawer() {
                 >
                   Checkout
                 </Link>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeCart}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-border py-2.5 text-sm text-foreground transition-colors hover:border-accent/40 hover:bg-accent/5"
+                >
+                  <MessageCircle className="h-4 w-4 text-success" />
+                  WhatsApp checkout help
+                </a>
                 <Link
                   href="/cart"
                   onClick={closeCart}

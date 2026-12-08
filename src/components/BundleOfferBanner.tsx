@@ -7,9 +7,24 @@ import { useAnimations } from "@/lib/animations";
 import ScrollStagger from "@/components/ScrollStagger";
 
 const TIERS = [
-  { name: "Duo", price: "PKR 1,299", note: "Two bars" },
-  { name: "Trio", price: "PKR 1,899", note: "Three bars" },
-  { name: "Discovery", price: "PKR 2,999", note: "Full set" },
+  {
+    name: "Duo",
+    price: "PKR 1,299",
+    note: "Two bars",
+    href: "/product/glycerin-duo",
+  },
+  {
+    name: "Trio",
+    price: "PKR 1,899",
+    note: "Three bars",
+    href: "/product/glycerin-trio",
+  },
+  {
+    name: "Discovery",
+    price: "PKR 2,999",
+    note: "Full set",
+    href: "/product/discovery-set",
+  },
 ] as const;
 
 export default function BundleOfferBanner() {
@@ -49,10 +64,10 @@ export default function BundleOfferBanner() {
 
                 <div className="flex justify-center lg:justify-start">
                   <Link
-                    href="/#best-sellers"
+                    href="/shop?sets=1"
                     className="inline-flex items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-background transition-colors hover:bg-accent-strong"
                   >
-                    Shop Best Sellers
+                    Shop Gift Sets
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -67,26 +82,27 @@ export default function BundleOfferBanner() {
                 start="top 88%"
               >
                 {TIERS.map((tier) => (
-                  <motion.div
-                    key={tier.name}
-                    {...cardHover}
-                    className="rounded-xl border border-border/60 bg-surface/80 px-4 py-4 text-center backdrop-blur-sm"
-                  >
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
-                      {tier.name}
-                    </p>
-                    <p className="mt-2 font-mono text-lg font-bold text-foreground">
-                      {tier.price}
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-foreground-muted">
-                      {tier.note}
-                    </p>
+                  <motion.div key={tier.name} {...cardHover}>
+                    <Link
+                      href={tier.href}
+                      className="block rounded-xl border border-border/60 bg-surface/80 px-4 py-4 text-center backdrop-blur-sm transition-colors hover:border-accent/40"
+                    >
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
+                        {tier.name}
+                      </p>
+                      <p className="mt-2 font-mono text-lg font-bold text-foreground">
+                        {tier.price}
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-foreground-muted">
+                        {tier.note}
+                      </p>
+                    </Link>
                   </motion.div>
                 ))}
               </ScrollStagger>
               <p className="mt-4 text-center text-[11px] leading-relaxed text-foreground-muted lg:text-left">
-                Illustrative set pricing — confirm at checkout. Free delivery
-                from PKR 2,500.
+                Live set pricing on glycerin bars (Duo / Trio / Discovery). Final
+                cost sheet pending client confirm. Free delivery from PKR 2,500.
               </p>
             </div>
           </div>

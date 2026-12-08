@@ -126,7 +126,7 @@ COD orders start as `pending`. Never mark paid/confirmed without a real payment 
 - WhatsApp + chat widgets, toasts, form validation helpers
 
 ### Critical gaps (remaining after Phase 0–3)
-- Product cards, PDP AOV, SEO files (Phase 4+)
+- SEO files (Phase 5+); content/growth (Phase 7)
 
 ---
 
@@ -142,7 +142,7 @@ COD orders start as `pending`. Never mark paid/confirmed without a real payment 
 | **1 — Pakistan checkout** | ✅ Done | COD default, wallets/bank UI, free delivery PKR 2,500, PDP delivery/COD, Shop/Account CTA, guest COD |
 | **2 — Trust & footer** | ✅ Done | Privacy, Terms, Shipping/Returns, FAQ, which-soap guide; footer regroup; claims copy; social; widget clearance |
 | **3 — Homepage sells** | ✅ Done | Announcement bar, TrustBar/Testimonials wired, best sellers above collections, bundle banner, newsletter 10% offer, hero contrast |
-| **4 — Product & AOV** | ❌ Missing | Card weight/badges/unique blurbs, compare-at prices, PDP COD/WhatsApp/cross-sell, bundles, shop filters, search in nav, inventory decrement |
+| **4 — Product & AOV** | ✅ Done | Card weight/badges/unique blurbs, compare-at prices, PDP COD/WhatsApp/cross-sell, bundles, shop filters, search in nav, inventory decrement |
 | **5 — SEO & AI** | ❌ Missing | `robots.txt`, `sitemap.xml`, `llms.txt`, unique meta, JSON-LD, collection intros, crawlable HTML |
 | **6 — Speed & polish** | ❌ Missing | Hero video/LCP, PageSpeed ≥ 85, contrast, contact/newsletter persistence, auth brand layout, 404 polish, a11y |
 | **7 — Content & growth** | ❌ Missing | Photo/video library, real reviews, Journal blog, Merchant Center / GBP, seasonal campaigns |
@@ -158,7 +158,7 @@ COD orders start as `pending`. Never mark paid/confirmed without a real payment 
 - [x] Phase 3 — homepage order (offer + products first)
 
 **Then (conversion + discovery)**
-- [ ] Phase 4 — cards, bundles, cart AOV
+- [x] Phase 4 — cards, bundles, cart AOV
 - [ ] Phase 5 — SEO / AI crawler files
 
 **After soft launch**
@@ -285,19 +285,19 @@ Recommended order (top → bottom):
 **Priority: High · Est: 5–7 days · Sources: Audit PDF §2–4 + AGENTS shop/PDP**
 
 ### Tasks
-- [ ] **4.1** Product cards: weight (e.g. 100 g), badge (Best Seller / New / Gift), star rating when available, unique scent/skin blurb (not identical copy), quick add
-- [ ] **4.2** `PriceDisplay` compare-at / sale styling for honest promotions only
-- [ ] **4.3** PDP: shipping accordion, COD note, WhatsApp order CTA, “Pairs well with” cross-sell
-- [ ] **4.4** Cart / drawer: free-delivery progress, applied bundle savings line, WhatsApp checkout assist
-- [ ] **4.5** Bundles: Duo / Trio / Discovery set products + pricing rules (confirm costs with client)
-- [ ] **4.6** Shop filters: collection + scent/type + price + in-stock (stretch: skin concern)
-- [ ] **4.7** Nav: search entry + account link; sticky header with cart count
-- [ ] **4.8** Inventory: decrement on successful order; reject oversell
+- [x] **4.1** Product cards: weight (e.g. 100 g), badge (Best Seller / New / Gift), star rating when available, unique scent/skin blurb (not identical copy), quick add
+- [x] **4.2** `PriceDisplay` compare-at / sale styling for honest promotions only
+- [x] **4.3** PDP: shipping accordion, COD note, WhatsApp order CTA, “Pairs well with” cross-sell
+- [x] **4.4** Cart / drawer: free-delivery progress, applied bundle savings line, WhatsApp checkout assist
+- [x] **4.5** Bundles: Duo / Trio / Discovery set products + pricing rules (confirm costs with client)
+- [x] **4.6** Shop filters: collection + scent/type + price + in-stock (stretch: skin concern)
+- [x] **4.7** Nav: search entry + account link; sticky header with cart count
+- [x] **4.8** Inventory: decrement on successful order; reject oversell
 
 ### Acceptance
-- [ ] Cards show weight + distinct benefit line
-- [ ] Cart shows progress to free delivery at new threshold
-- [ ] At least one live bundle or set offer path exists (or documented deferral with client costs)
+- [x] Cards show weight + distinct benefit line
+- [x] Cart shows progress to free delivery at new threshold
+- [x] At least one live bundle or set offer path exists (or documented deferral with client costs)
 
 ---
 
@@ -411,7 +411,7 @@ Phase 6–7  →  speed, quality, growth
 |-------|------------------|--------|
 | Payment | **COD first**; wallets/bank next; card via gateway later | Gateway choice if cards go live |
 | Free delivery | Target **PKR 2,500** | Confirm vs packaging + courier cost |
-| Bundle prices | PDF illustrative (Duo 1,299 / Trio 1,899 / Set 2,999) | Cost sheet from Semzi |
+| Bundle prices | Live Duo 1,299 / Trio 1,899 / Discovery 2,999 on glycerin bars (+ gift-set PDPs) | Final cost sheet from Semzi to lock margins |
 | Guest checkout | **Allowed** | Keep unless fraud forces accounts |
 | Reviews | Prefer real / seeded verified — never fake | Collection process |
 | Admin users | Allowlist Clerk IDs | Provide owner Clerk user id(s) for Phase 0.2 |

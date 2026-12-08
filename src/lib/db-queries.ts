@@ -2,12 +2,14 @@ import { db } from "@/db";
 import { products, productImages, productVariants, collections, orders, orderItems } from "@/db/schema";
 import { products as catalogProducts } from "@/lib/products";
 import {
+  applyGlycerinBundlePricing,
   calcShippingCents,
   formatOrderPkr,
   normalizeShippingAddress,
+  type BundlePricedLine,
 } from "@/lib/commerce";
 import type { OrderResult } from "@/lib/order-types";
-import { eq, and, asc, desc } from "drizzle-orm";
+import { eq, and, asc, desc, gte, sql } from "drizzle-orm";
 
 export type { OrderResult } from "@/lib/order-types";
 
@@ -29,6 +31,10 @@ export interface ProductResult {
   tagline?: string;
   collection?: string;
   skinConcern?: string[];
+  weightGrams?: number;
+  rating?: { average: number; count: number };
+  pairsWithSlugs?: string[];
+  bundleIncludes?: string[];
   inStock: boolean;
   createdAt?: string;
 }
@@ -49,57 +55,55 @@ async function withCatalogFallback(
   }
 }
 
+function mergeCatalogOnlyProducts(dbProducts: ProductResult[]): ProductResult[] {
+  const bySlug = new Set(dbProducts.map((p) => p.slug));
+  const extras = catalogProducts
+    .filter((p) => !bySlug.has(p.slug))
+    .map((p) => ({ ...p }) as ProductResult);
+  return [...dbProducts, ...extras];
+}
+
 export async function getAllProducts(): Promise<ProductResult[]> {
   return withCatalogFallback(async () => {
     const rows = await getAllProductsRaw();
-    return Array.from(buildProductMap(rows).values());
+    return mergeCatalogOnlyProducts(Array.from(buildProductMap(rows).values()));
   });
 }
 
 function buildProductMap(rows: Awaited<ReturnType<typeof getAllProductsRaw>>): Map<number, ProductResult> {
   const map = new Map<number, ProductResult>();
 
-  const taglines: Record<string, string> = {
-    "beach-soap": "Carry the Beach home. Natural Soap. Nothing Harsh.",
-    beach: "Carry the Beach home. Natural Soap. Nothing Harsh.",
-    "sea-voyage-soap": "Every Bar Tells a Voyage. Natural Soap. Nothing Harsh.",
-    "sea-voyage": "Every Bar Tells a Voyage. Natural Soap. Nothing Harsh.",
-    "coral-soap": "Where the Ocean Blushes. Natural Soap. Nothing Harsh.",
-    coral: "Where the Ocean Blushes. Natural Soap. Nothing Harsh.",
-    "cloud-soap": "Above Everything, On Your Skin. Natural Soap. Nothing Harsh.",
-    cloud: "Above Everything, On Your Skin. Natural Soap. Nothing Harsh.",
-    "flora-soap": "From Petals to Your Palm. Natural Soap. Nothing Harsh.",
-    flora: "From Petals to Your Palm. Natural Soap. Nothing Harsh.",
-    "nourish-goat-milk-aloe": "Most Gentle Combination. Natural Soap. Nothing Harsh.",
-    "goat-milk-aloe-soap": "Most Gentle Combination. Natural Soap. Nothing Harsh.",
-    radiance: "Cleanse. Brighten. Glow.",
-    clarity: "Clarity From Root to Tip.",
-    balance: "Reset. Rebalance. Refresh.",
-    restore: "What Hair Remembers",
-  };
-
   const catalogBySlug = new Map(catalogProducts.map((item) => [item.slug, item]));
 
   for (const row of rows) {
     const p = row.product;
     if (!map.has(p.id)) {
-      const catalog = catalogBySlug.get(p.slug);
+      const catalog =
+        catalogBySlug.get(p.slug) ??
+        (p.slug === "goat-milk-aloe-soap"
+          ? catalogBySlug.get("nourish-goat-milk-aloe")
+          : undefined);
       map.set(p.id, {
         id: p.id,
         slug: p.slug,
         name: p.name,
-        category: p.category ?? "Artisan Soap",
-        description: p.description ?? "",
+        category: p.category ?? catalog?.category ?? "Artisan Soap",
+        description: p.description ?? catalog?.description ?? "",
         priceCents: p.priceCents,
-        compareAtPriceCents: p.compareAtPriceCents ?? undefined,
+        compareAtPriceCents:
+          p.compareAtPriceCents ?? catalog?.compareAtPriceCents ?? undefined,
         ingredients: (p.ingredients ?? "").split(", ").filter(Boolean),
-        howToUse: p.howToUse ?? "",
+        howToUse: p.howToUse ?? catalog?.howToUse ?? "",
         caution: catalog?.caution ?? "",
         images: [],
         badge: catalog?.badge,
-        tagline: taglines[p.slug] ?? catalog?.tagline ?? undefined,
+        tagline: catalog?.tagline ?? undefined,
         collection: row.collection?.name ?? catalog?.collection ?? undefined,
         skinConcern: catalog?.skinConcern,
+        weightGrams: catalog?.weightGrams,
+        rating: catalog?.rating,
+        pairsWithSlugs: catalog?.pairsWithSlugs,
+        bundleIncludes: catalog?.bundleIncludes,
         inStock: true,
         createdAt: p.createdAt?.toISOString(),
       });
@@ -254,39 +258,72 @@ export async function getOrdersByUser(userId: string): Promise<OrderResult[]> {
   return Array.from(map.values());
 }
 
-/** Lookup only — never auto-creates variants. */
-async function resolveExistingVariant(item: {
-  variantId: number;
-  productId?: number;
-}): Promise<{
+type ResolvedVariant = {
   id: number;
+  productId: number;
+  slug: string;
   priceCents: number;
   inventoryCount: number;
-}> {
-  const byVariant = await db
-    .select({
-      id: productVariants.id,
-      priceCents: productVariants.priceCents,
-      inventoryCount: productVariants.inventoryCount,
-    })
+  collectionName: string | null;
+};
+
+type DbExecutor = Pick<typeof db, "select" | "insert" | "update">;
+
+function mapResolvedVariant(row: {
+  id: number;
+  productId: number;
+  slug: string;
+  priceCents: number;
+  inventoryCount: number;
+  collectionName: string | null;
+}): ResolvedVariant {
+  return {
+    id: row.id,
+    productId: row.productId,
+    slug: row.slug,
+    priceCents: row.priceCents,
+    inventoryCount: row.inventoryCount,
+    collectionName: row.collectionName,
+  };
+}
+
+/** Lookup only — never auto-creates variants. */
+async function resolveExistingVariant(
+  tx: DbExecutor,
+  item: {
+    variantId: number;
+    productId?: number;
+  }
+): Promise<ResolvedVariant> {
+  const selectShape = {
+    id: productVariants.id,
+    productId: productVariants.productId,
+    slug: products.slug,
+    priceCents: productVariants.priceCents,
+    inventoryCount: productVariants.inventoryCount,
+    collectionName: collections.name,
+  };
+
+  const byVariant = await tx
+    .select(selectShape)
     .from(productVariants)
+    .innerJoin(products, eq(products.id, productVariants.productId))
+    .leftJoin(collections, eq(collections.id, products.collectionId))
     .where(eq(productVariants.id, item.variantId))
     .limit(1);
 
-  if (byVariant[0]) return byVariant[0];
+  if (byVariant[0]) return mapResolvedVariant(byVariant[0]);
 
   const productId = item.productId;
   if (productId !== undefined) {
-    const byProduct = await db
-      .select({
-        id: productVariants.id,
-        priceCents: productVariants.priceCents,
-        inventoryCount: productVariants.inventoryCount,
-      })
+    const byProduct = await tx
+      .select(selectShape)
       .from(productVariants)
+      .innerJoin(products, eq(products.id, productVariants.productId))
+      .leftJoin(collections, eq(collections.id, products.collectionId))
       .where(eq(productVariants.productId, productId))
       .limit(1);
-    if (byProduct[0]) return byProduct[0];
+    if (byProduct[0]) return mapResolvedVariant(byProduct[0]);
   }
 
   throw new Error(
@@ -313,66 +350,96 @@ export async function createOrder(data: {
     throw new Error("Order must include at least one item");
   }
 
-  const resolved: {
-    variantId: number;
-    quantity: number;
-    priceCents: number;
-  }[] = [];
-
-  let subtotalCents = 0;
-
-  for (const item of data.items) {
-    const quantity = Number(item.quantity);
-    if (!Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
-      throw new Error("Invalid item quantity");
-    }
-
-    const variant = await resolveExistingVariant({
-      variantId: Number(item.variantId),
-      productId:
-        item.productId !== undefined ? Number(item.productId) : undefined,
-    });
-
-    if (variant.inventoryCount < quantity) {
-      throw new Error(
-        `Insufficient stock for variant ${variant.id} (have ${variant.inventoryCount}, need ${quantity})`
-      );
-    }
-
-    resolved.push({
-      variantId: variant.id,
-      quantity,
-      priceCents: variant.priceCents,
-    });
-    subtotalCents += variant.priceCents * quantity;
-  }
-
-  const shippingCents = calcShippingCents(subtotalCents);
-  const totalCents = subtotalCents + shippingCents;
   const shippingAddress = normalizeShippingAddress(
     data.shippingAddress ?? undefined
   );
 
-  const [order] = await db
-    .insert(orders)
-    .values({
-      userId: data.userId ?? null,
-      status: "pending",
-      subtotalCents,
-      shippingCents,
-      totalCents,
-      shippingAddress,
-    })
-    .returning({ id: orders.id });
+  return db.transaction(async (tx) => {
+    const listLines: BundlePricedLine[] = [];
 
-  for (const item of resolved) {
-    await db.insert(orderItems).values({
-      orderId: order.id,
-      variantId: item.variantId,
-      quantity: item.quantity,
-      priceCentsAtPurchase: item.priceCents,
-    });
-  }
+    for (const item of data.items) {
+      const quantity = Number(item.quantity);
+      if (!Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
+        throw new Error("Invalid item quantity");
+      }
 
-  return order.id;
+      const variant = await resolveExistingVariant(tx, {
+        variantId: Number(item.variantId),
+        productId:
+          item.productId !== undefined ? Number(item.productId) : undefined,
+      });
+
+      if (variant.inventoryCount < quantity) {
+        throw new Error(
+          `Insufficient stock for variant ${variant.id} (have ${variant.inventoryCount}, need ${quantity})`
+        );
+      }
+
+      // Prefer catalog collection when DB join is null so set pricing still applies.
+      const catalog = catalogProducts.find((p) => p.slug === variant.slug);
+      const collectionName =
+        variant.collectionName ?? catalog?.collection ?? null;
+
+      listLines.push({
+        variantId: variant.id,
+        quantity,
+        listPriceCents: variant.priceCents,
+        priceCents: variant.priceCents,
+        collection: collectionName,
+      });
+    }
+
+    const { lines: pricedLines, savingsCents } =
+      applyGlycerinBundlePricing(listLines);
+
+    const listSubtotal = listLines.reduce(
+      (sum, line) => sum + line.listPriceCents * line.quantity,
+      0
+    );
+    const subtotalCents = Math.max(0, listSubtotal - savingsCents);
+    const shippingCents = calcShippingCents(subtotalCents);
+    const totalCents = subtotalCents + shippingCents;
+
+    const [order] = await tx
+      .insert(orders)
+      .values({
+        userId: data.userId ?? null,
+        status: "pending",
+        subtotalCents,
+        shippingCents,
+        totalCents,
+        shippingAddress,
+      })
+      .returning({ id: orders.id });
+
+    for (const line of pricedLines) {
+      await tx.insert(orderItems).values({
+        orderId: order.id,
+        variantId: line.variantId,
+        quantity: line.quantity,
+        priceCentsAtPurchase: line.priceCents,
+      });
+
+      const decremented = await tx
+        .update(productVariants)
+        .set({
+          inventoryCount: sql`${productVariants.inventoryCount} - ${line.quantity}`,
+        })
+        .where(
+          and(
+            eq(productVariants.id, line.variantId),
+            gte(productVariants.inventoryCount, line.quantity)
+          )
+        )
+        .returning({ id: productVariants.id });
+
+      if (!decremented.length) {
+        throw new Error(
+          `Insufficient stock for variant ${line.variantId} (concurrent update)`
+        );
+      }
+    }
+
+    return order.id;
+  });
 }

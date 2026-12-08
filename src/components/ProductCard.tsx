@@ -4,13 +4,18 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Heart, ShoppingBag } from "lucide-react";
+import { Check, Heart, ShoppingBag, Star } from "lucide-react";
 import { useAnimations } from "@/lib/animations";
 import { useCart } from "@/context/cart-context";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import {
+  formatWeightGrams,
+  normalizeBadge,
+} from "@/lib/product-display";
+import { expandBundleProducts, type Product } from "@/lib/products";
+import { useProducts } from "@/lib/use-products";
 import PriceDisplay from "./PriceDisplay";
-import type { Product } from "@/lib/products";
 
 interface ProductCardProps {
   product: Product;
@@ -28,7 +33,8 @@ export default function ProductCard({
   const [imgIndex, setImgIndex] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
   const { scaleInView } = useAnimations();
-  const { addItem } = useCart();
+  const { addItem, addProducts } = useCart();
+  const { products: catalog } = useProducts();
 
   useEffect(() => {
     if (!justAdded) return;
@@ -37,6 +43,8 @@ export default function ProductCard({
   }, [justAdded]);
 
   const hasMultipleImages = product.images.length > 1;
+  const badge = normalizeBadge(product.badge);
+  const weightLabel = formatWeightGrams(product.weightGrams);
   const blurb =
     product.tagline?.trim() ||
     (() => {
@@ -45,12 +53,23 @@ export default function ProductCard({
       const sentence = first.trim();
       return sentence.length > 96 ? `${sentence.slice(0, 93)}…` : `${sentence}.`;
     })();
+  const rating =
+    product.rating && product.rating.count > 0 ? product.rating : undefined;
 
   function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     if (!product.inStock) return;
-    addItem(product, 1);
+
+    if (product.bundleIncludes?.length) {
+      const components = expandBundleProducts(product).map(
+        (component) =>
+          catalog.find((p) => p.slug === component.slug) ?? component
+      );
+      addProducts(components);
+    } else {
+      addItem(product, 1);
+    }
     setJustAdded(true);
   }
 
@@ -84,6 +103,12 @@ export default function ProductCard({
           />
 
           <div className="absolute inset-0 bg-linear-to-t from-foreground/25 via-foreground/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+          {badge && (
+            <span className="absolute top-3 left-3 z-10 rounded-full bg-surface/95 px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-accent-strong shadow-sm ring-1 ring-border/60 sm:top-4 sm:left-4 sm:text-[10px]">
+              {badge}
+            </span>
+          )}
 
           {product.inStock && (
             <div className="absolute top-3 right-3 z-10 sm:top-4 sm:right-4">
@@ -126,14 +151,18 @@ export default function ProductCard({
 
       <div className="flex flex-1 flex-col px-4 pb-4 pt-4 sm:px-5 sm:pb-5 sm:pt-5">
         <div className="mb-2.5 flex items-center justify-between gap-2 sm:mb-3">
-          {product.collection && (
-            <span className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-accent/80">
-              {product.collection}
+          <div className="flex min-w-0 items-center gap-2">
+            {product.collection && (
+              <span className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-accent/80">
+                {product.collection}
+              </span>
+            )}
+          </div>
+          {weightLabel && (
+            <span className="shrink-0 font-mono text-[10px] font-medium tracking-[0.08em] text-foreground-muted/70">
+              {weightLabel}
             </span>
           )}
-          <span className="hidden shrink-0 text-[10px] font-medium uppercase tracking-[0.12em] text-foreground-muted/50 md:inline">
-            {product.category}
-          </span>
         </div>
 
         <Link href={`/product/${product.slug}`} className="block">
@@ -141,6 +170,16 @@ export default function ProductCard({
             {product.name}
           </h3>
         </Link>
+
+        {rating && (
+          <div className="mb-2 flex items-center gap-1.5">
+            <Star className="h-3 w-3 fill-accent text-accent" aria-hidden />
+            <span className="font-mono text-[11px] text-foreground-muted">
+              {rating.average.toFixed(1)}
+              <span className="text-foreground-muted/60"> ({rating.count})</span>
+            </span>
+          </div>
+        )}
 
         <p className="mb-4 hidden text-[11px] font-medium leading-snug tracking-[0.04em] text-foreground-muted/70 line-clamp-2 sm:block">
           {blurb}
@@ -188,7 +227,9 @@ export default function ProductCard({
               ? "Out of Stock"
               : justAdded
                 ? "Added"
-                : "Add to Cart"}
+                : product.bundleIncludes?.length
+                  ? "Add Set"
+                  : "Add to Cart"}
           </button>
         </div>
       </div>

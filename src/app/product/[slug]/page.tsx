@@ -1,12 +1,20 @@
 "use client";
 
-import { useState, use, useEffect, useRef } from "react";
+import { useState, use, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Minus, Plus, ShoppingBag, ChevronLeft, Check } from "lucide-react";
+import {
+  Minus,
+  Plus,
+  ShoppingBag,
+  ChevronLeft,
+  ChevronDown,
+  Check,
+  MessageCircle,
+} from "lucide-react";
 import { formatPkr, useCart } from "@/context/cart-context";
 import Navbar from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -21,6 +29,12 @@ import {
   SHIPPING_CENTS,
   formatFreeShippingThreshold,
 } from "@/lib/commerce";
+import { expandBundleProducts } from "@/lib/products";
+import { formatWeightGrams, normalizeBadge } from "@/lib/product-display";
+import {
+  productWhatsAppMessage,
+  whatsappHref,
+} from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -40,8 +54,9 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [justAdded, setJustAdded] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [showStickyCart, setShowStickyCart] = useState(false);
+  const [shippingOpen, setShippingOpen] = useState(true);
   const primaryCartRef = useRef<HTMLButtonElement>(null);
-  const { addItem } = useCart();
+  const { addItem, addProducts } = useCart();
 
   useEffect(() => {
     setMounted(true);
@@ -70,7 +85,15 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
   const handleAddToCart = () => {
     if (!product || !product.inStock) return;
-    addItem(product, quantity);
+    if (product.bundleIncludes?.length) {
+      const components = expandBundleProducts(product).map(
+        (component) =>
+          allProducts.find((p) => p.slug === component.slug) ?? component
+      );
+      addProducts(components);
+    } else {
+      addItem(product, quantity);
+    }
     setJustAdded(true);
   };
 
@@ -82,9 +105,25 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     { key: "how-to-use", label: "How to Use" },
   ];
 
-  const related = allProducts
-    .filter((p) => p.collection === product?.collection && p.id !== product?.id)
-    .slice(0, 4);
+  const pairsWellWith = useMemo(() => {
+    if (!product) return [];
+    const fromSlugs = (product.pairsWithSlugs ?? [])
+      .map((s) => allProducts.find((p) => p.slug === s))
+      .filter(
+        (p): p is (typeof allProducts)[number] =>
+          p !== undefined && p.id !== product.id
+      );
+    if (fromSlugs.length > 0) return fromSlugs.slice(0, 4);
+    return allProducts
+      .filter((p) => p.collection === product.collection && p.id !== product.id)
+      .slice(0, 4);
+  }, [allProducts, product]);
+
+  const badge = product ? normalizeBadge(product.badge) : undefined;
+  const weightLabel = product ? formatWeightGrams(product.weightGrams) : undefined;
+  const whatsappUrl = product
+    ? whatsappHref(productWhatsAppMessage(product))
+    : "#";
 
   if (loading || !product) {
     return (
@@ -137,6 +176,11 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
+                {badge && (
+                  <span className="absolute top-4 left-4 rounded-full bg-surface/95 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-accent-strong shadow-sm ring-1 ring-border/60">
+                    {badge}
+                  </span>
+                )}
               </div>
               {product.images.length > 1 && (
                 <div className="flex gap-3">
@@ -167,9 +211,16 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
             <motion.div {...fadeUp} className="space-y-8">
               <div className="space-y-4">
-                <p className="text-xs tracking-wider uppercase text-foreground-muted">
-                  {product.collection} Collection
-                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-xs tracking-wider uppercase text-foreground-muted">
+                    {product.collection} Collection
+                  </p>
+                  {weightLabel && (
+                    <span className="font-mono text-xs text-foreground-muted/70">
+                      {weightLabel}
+                    </span>
+                  )}
+                </div>
                 <h1 className="font-serif text-3xl md:text-4xl text-foreground">
                   {product.name}
                 </h1>
@@ -181,31 +232,34 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 <PriceDisplay
                   priceCents={product.priceCents}
                   compareAtCents={product.compareAtPriceCents}
+                  showSavings
                   className="text-2xl"
                 />
               </div>
 
               <div className="flex items-center gap-4">
-                <div className="flex items-center border border-border rounded-lg" role="group" aria-label="Quantity">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    aria-label="Decrease quantity"
-                    disabled={quantity <= 1}
-                    className="p-3 text-foreground-muted hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <span className="w-12 text-center font-mono text-sm" aria-live="polite">{quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity(quantity + 1)}
-                    aria-label="Increase quantity"
-                    className="p-3 text-foreground-muted hover:text-foreground transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
+                {!product.bundleIncludes?.length && (
+                  <div className="flex items-center border border-border rounded-lg" role="group" aria-label="Quantity">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      aria-label="Decrease quantity"
+                      disabled={quantity <= 1}
+                      className="p-3 text-foreground-muted hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="w-12 text-center font-mono text-sm" aria-live="polite">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(quantity + 1)}
+                      aria-label="Increase quantity"
+                      className="p-3 text-foreground-muted hover:text-foreground transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
                 <button
                   ref={primaryCartRef}
                   type="button"
@@ -222,25 +276,80 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                   )}
                 >
                   {justAdded ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
-                  {!product.inStock ? "Out of Stock" : justAdded ? "Added to Cart" : "Add to Cart"}
+                  {!product.inStock
+                    ? "Out of Stock"
+                    : justAdded
+                      ? "Added to Cart"
+                      : product.bundleIncludes?.length
+                        ? "Add Set to Cart"
+                        : "Add to Cart"}
                 </button>
               </div>
 
-              <div className="space-y-2 rounded-xl border border-border bg-surface-muted/40 px-4 py-3 text-sm text-foreground-muted">
-                <p>
-                  <span className="font-medium text-foreground">Delivery:</span>{" "}
-                  {formatPkr(SHIPPING_CENTS)} — free on orders over{" "}
-                  {formatFreeShippingThreshold()}
-                  {product.priceCents >= FREE_SHIPPING_THRESHOLD_CENTS
-                    ? " (this bar qualifies alone)."
-                    : `. Add ${formatPkr(FREE_SHIPPING_THRESHOLD_CENTS - product.priceCents)} more for free delivery.`}
-                </p>
-                <p>
-                  <span className="font-medium text-foreground">Cash on Delivery</span>{" "}
-                  — pay when your order arrives. We confirm by WhatsApp/phone
-                  before dispatch.
-                </p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-border px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-accent/40 hover:bg-accent/5"
+              >
+                <MessageCircle className="h-4 w-4 text-success" />
+                Order via WhatsApp
+              </a>
+
+              <div className="overflow-hidden rounded-xl border border-border bg-surface">
+                <button
+                  type="button"
+                  onClick={() => setShippingOpen((open) => !open)}
+                  aria-expanded={shippingOpen}
+                  className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-surface-muted/50"
+                >
+                  Shipping &amp; payment
+                  <ChevronDown
+                    className={cn(
+                      "h-4 w-4 text-foreground-muted transition-transform",
+                      shippingOpen && "rotate-180 text-accent"
+                    )}
+                  />
+                </button>
+                <AnimatePresence>
+                  {shippingOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="space-y-2 border-t border-border px-4 py-3 text-sm text-foreground-muted">
+                        <p>
+                          <span className="font-medium text-foreground">Delivery:</span>{" "}
+                          {formatPkr(SHIPPING_CENTS)} — free on orders over{" "}
+                          {formatFreeShippingThreshold()}
+                          {product.priceCents >= FREE_SHIPPING_THRESHOLD_CENTS
+                            ? " (this item qualifies alone)."
+                            : `. Add ${formatPkr(FREE_SHIPPING_THRESHOLD_CENTS - product.priceCents)} more for free delivery.`}
+                        </p>
+                        <p>
+                          <span className="font-medium text-foreground">Cash on Delivery</span>{" "}
+                          — pay when your order arrives. We confirm by WhatsApp/phone
+                          before dispatch.
+                        </p>
+                        <p>
+                          JazzCash, Easypaisa, and bank transfer are also available at
+                          checkout.
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
+
+              {product.bundleIncludes && product.bundleIncludes.length > 0 && (
+                <p className="text-xs leading-relaxed text-foreground-muted">
+                  This set adds {product.bundleIncludes.length} bars to your cart.
+                  Glycerin Duo / Trio / Discovery pricing is applied automatically.
+                </p>
+              )}
 
               <div>
                 <div className="flex border-b border-border" role="tablist" aria-label="Product details">
@@ -291,14 +400,20 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                         </div>
                       )}
                       {activeTab === "ingredients" && (
-                        <IngredientList items={product.ingredients} />
+                        product.ingredients.length > 0 ? (
+                          <IngredientList items={product.ingredients} />
+                        ) : (
+                          <p className="text-sm text-foreground-muted">
+                            See each bar in this set for full INCI lists.
+                          </p>
+                        )
                       )}
                       {activeTab === "how-to-use" && (
                         <div className="space-y-4">
                           <p className="text-sm text-foreground-muted leading-relaxed">
                             {product.howToUse}
                           </p>
-                          <CautionNotice text={product.caution} />
+                          {product.caution && <CautionNotice text={product.caution} />}
                         </div>
                       )}
                     </motion.div>
@@ -308,16 +423,16 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             </motion.div>
           </div>
 
-          {related.length > 0 && (
+          {pairsWellWith.length > 0 && (
             <section className="mt-24 pt-16 border-t border-border">
               <h2 className="font-serif text-2xl text-foreground mb-8">
-                Complete the Collection
+                Pairs well with
               </h2>
               <div
                 data-scroll-grid
                 className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10"
               >
-                {related.map((p) => (
+                {pairsWellWith.map((p) => (
                   <ProductCard
                     key={p.id}
                     product={p}

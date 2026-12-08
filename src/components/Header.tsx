@@ -4,11 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShoppingBag, X } from "lucide-react";
+import { Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { useAnimations } from "@/lib/animations";
 import { useCart } from "@/context/cart-context";
 import CartDrawer from "@/components/CartDrawer";
+import SearchDialog from "@/components/SearchDialog";
 import SemziLogo from "@/components/SemziLogo";
 
 const navLinks = [
@@ -20,6 +21,7 @@ const navLinks = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
@@ -101,16 +103,39 @@ export default function Navbar() {
             />
           </Link>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search products"
+              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                transparent
+                  ? "text-white hover:bg-white/15"
+                  : "text-foreground hover:bg-accent/10"
+              }`}
+            >
+              <Search className="h-[18px] w-[18px]" />
+            </button>
             <Link
-              href={isSignedIn ? "/account" : "/shop"}
-              className={`inline-flex items-center rounded-xl px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-all duration-300 sm:px-5 ${
+              href={isSignedIn ? "/account" : "/sign-in"}
+              aria-label={isSignedIn ? "Account" : "Sign in"}
+              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                transparent
+                  ? "text-white hover:bg-white/15"
+                  : "text-foreground hover:bg-accent/10"
+              }`}
+            >
+              <UserRound className="h-[18px] w-[18px]" />
+            </Link>
+            <Link
+              href="/shop"
+              className={`hidden items-center rounded-xl px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-all duration-300 sm:inline-flex sm:px-5 ${
                 transparent
                   ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25"
                   : "bg-accent text-background hover:bg-accent-strong"
               }`}
             >
-              {isSignedIn ? "Account" : "Shop"}
+              Shop
             </Link>
             <button
               type="button"
@@ -198,7 +223,7 @@ export default function Navbar() {
                 <ul>
                   {[
                     ...navLinks,
-                    ...(isSignedIn ? [{ label: "Account", href: "/account" }] : []),
+                    { label: "Account", href: isSignedIn ? "/account" : "/sign-in" },
                     ...(showAdmin ? [{ label: "Admin", href: "/admin" }] : []),
                   ].map(
                     (link, i) => {
@@ -243,6 +268,7 @@ export default function Navbar() {
       </AnimatePresence>
 
       <CartDrawer />
+      <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

@@ -85,13 +85,20 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("cod");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
-  const { items, totalCents, shippingCents, clearCart } = useCart();
+  const {
+    items,
+    totalCents,
+    bundleDiscountCents,
+    payableCents,
+    shippingCents,
+    clearCart,
+  } = useCart();
   const { fadeUp } = useAnimations();
   const { isSignedIn } = useUser();
   const router = useRouter();
 
   const currentIdx = steps.findIndex((s) => s.key === step);
-  const grandTotal = totalCents + shippingCents;
+  const grandTotal = payableCents + shippingCents;
 
   function setField<K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -647,6 +654,14 @@ export default function CheckoutPage() {
                       <span className="text-foreground-muted">Subtotal</span>
                       <span className="font-mono">{formatPkr(totalCents)}</span>
                     </div>
+                    {bundleDiscountCents > 0 && (
+                      <div className="flex justify-between text-success">
+                        <span>Bundle savings</span>
+                        <span className="font-mono">
+                          −{formatPkr(bundleDiscountCents)}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex justify-between">
                       <span className="text-foreground-muted">Shipping</span>
                       <span className="font-mono">

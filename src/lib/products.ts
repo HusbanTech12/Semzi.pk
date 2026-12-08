@@ -16,6 +16,17 @@ export interface Product {
   tagline?: string;
   collection?: string;
   skinConcern?: string[];
+  /** Bar / bottle net weight for cards (e.g. 100). */
+  weightGrams?: number;
+  /** Optional verified rating — never invent. */
+  rating?: { average: number; count: number };
+  /** Complementary product slugs for PDP “Pairs well with”. */
+  pairsWithSlugs?: string[];
+  /**
+   * Gift-set composition: ATC expands to these slugs instead of this SKU.
+   * Enables Duo / Trio / Discovery without separate DB variants.
+   */
+  bundleIncludes?: string[];
   inStock: boolean;
 }
 
@@ -36,7 +47,7 @@ export const products: Product[] = [
     name: "Beach Soap",
     category: "Artisan Soap",
     description:
-      "Expertly handcrafted to help maintain skin softness and suppleness, this gentle cleansing bar is suitable for dry and sensitive skin. The rich, cream-like lather creates a refined, spa-inspired cleansing experience, leaving the skin feeling soft, smooth, and comfortably nourished.",
+      "A soft mineral-coastal glycerin bar with a cream-like lather — made for dry and sensitive skin that wants a calm, spa-clean rinse without harsh stripping.",
     priceCents: 69900,
     ingredients: [
       "Aqua (Water)",
@@ -58,9 +69,11 @@ export const products: Product[] = [
       "/images/products-img/beach-soap2.png",
     ],
     badge: "Bestseller",
-    tagline: "Carry the Beach home. Natural Soap. Nothing Harsh.",
+    tagline: "Coastal calm for dry, sensitive skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["dry", "sensitive"],
+    weightGrams: 100,
+    pairsWithSlugs: ["clarity", "nourish-goat-milk-aloe", "coral-soap"],
     inStock: true,
   },
   {
@@ -100,9 +113,11 @@ export const products: Product[] = [
       "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
     ],
     badge: "New",
-    tagline: "Clarity From Root to Tip.",
+    tagline: "Flake-free clarity from root to tip.",
     collection: "Hair Rituals",
     skinConcern: ["oily", "normal"],
+    weightGrams: 250,
+    pairsWithSlugs: ["beach-soap", "balance", "radiance"],
     inStock: true,
   },
   {
@@ -111,7 +126,7 @@ export const products: Product[] = [
     name: "Sea Voyage Soap",
     category: "Artisan Soap",
     description:
-      "Expertly handcrafted to help maintain skin softness and suppleness, this gentle cleansing bar is suitable for dry and sensitive skin. The rich, cream-like lather creates a refined, spa-inspired cleansing experience, leaving the skin feeling soft, smooth, and comfortably nourished.",
+      "A fresher marine glycerin cleanse with a refined lather — ideal when skin feels congested or oily and you want a voyage-clean finish without a tight after-feel.",
     priceCents: 69900,
     ingredients: [
       "Aqua (Water)",
@@ -132,10 +147,12 @@ export const products: Product[] = [
       "/images/products-img/sea-voyage-soap1.png",
       "/images/products-img/sea-voyage-soap2.png",
     ],
-    badge: "Popular",
-    tagline: "Every Bar Tells a Voyage. Natural Soap. Nothing Harsh.",
+    badge: "Bestseller",
+    tagline: "Marine-fresh cleanse for oily skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["oily", "acne-prone"],
+    weightGrams: 100,
+    pairsWithSlugs: ["balance", "cloud-soap", "radiance"],
     inStock: true,
   },
   {
@@ -173,10 +190,11 @@ export const products: Product[] = [
       "/images/products-img/shampoo/hair-rituals-hero.jpg",
       "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
     ],
-    badge: "Eco",
-    tagline: "Reset. Rebalance. Refresh.",
+    tagline: "Lightweight reset for oily scalp.",
     collection: "Hair Rituals",
     skinConcern: ["oily", "normal"],
+    weightGrams: 250,
+    pairsWithSlugs: ["sea-voyage-soap", "clarity", "cloud-soap"],
     inStock: true,
   },
   {
@@ -185,7 +203,7 @@ export const products: Product[] = [
     name: "Coral Soap",
     category: "Artisan Soap",
     description:
-      "Expertly handcrafted to help maintain skin softness and suppleness, this gentle cleansing bar is suitable for dry and sensitive skin. The rich, cream-like lather creates a refined, spa-inspired cleansing experience, leaving the skin feeling soft, smooth, and comfortably nourished.",
+      "A blush-toned glycerin bar with a soft, cushiony lather — gentle enough for sensitive days, with a quiet coastal warmth that feels like a rinse by the reef.",
     priceCents: 69900,
     ingredients: [
       "Aqua (Water)",
@@ -206,10 +224,11 @@ export const products: Product[] = [
       "/images/products-img/coral-soap1.png",
       "/images/products-img/coral-soap2.png",
     ],
-    badge: "Soothing",
-    tagline: "Where the Ocean Blushes. Natural Soap. Nothing Harsh.",
+    tagline: "Soft reef-blush cleanse for sensitive skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["sensitive", "dry"],
+    weightGrams: 100,
+    pairsWithSlugs: ["nourish-goat-milk-aloe", "beach-soap", "restore"],
     inStock: true,
   },
   {
@@ -247,10 +266,11 @@ export const products: Product[] = [
       "/images/products-img/shampoo/hair-rituals-hero.jpg",
       "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
     ],
-    badge: "Nourish",
-    tagline: "What Hair Remembers",
+    tagline: "Keratin-soft care for dry, damaged hair.",
     collection: "Hair Rituals",
     skinConcern: ["dry", "damaged"],
+    weightGrams: 250,
+    pairsWithSlugs: ["coral-soap", "nourish-goat-milk-aloe", "flora-soap"],
     inStock: true,
   },
   {
@@ -259,7 +279,7 @@ export const products: Product[] = [
     name: "Cloud Soap",
     category: "Artisan Soap",
     description:
-      "Expertly handcrafted to help maintain skin softness and suppleness, this gentle cleansing bar is suitable for dry and sensitive skin. The rich, cream-like lather creates a refined, spa-inspired cleansing experience, leaving the skin feeling soft, smooth, and comfortably nourished.",
+      "An airy everyday glycerin bar with a cloud-soft lather — light enough for normal to oily skin, clean enough to feel like a blank-canvas rinse.",
     priceCents: 69900,
     ingredients: [
       "Aqua (Water)",
@@ -280,9 +300,12 @@ export const products: Product[] = [
       "/images/products-img/cloud-soap1.png",
       "/images/products-img/cloud-soap2.png",
     ],
-    tagline: "Above Everything, On Your Skin. Natural Soap. Nothing Harsh.",
+    badge: "New",
+    tagline: "Airy daily cleanse for normal to oily skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["normal", "oily"],
+    weightGrams: 100,
+    pairsWithSlugs: ["balance", "sea-voyage-soap", "radiance"],
     inStock: true,
   },
   {
@@ -291,8 +314,9 @@ export const products: Product[] = [
     name: "Flora Soap",
     category: "Artisan Soap",
     description:
-      "Expertly handcrafted to help maintain skin softness and suppleness, this gentle cleansing bar is suitable for dry and sensitive skin. The rich, cream-like lather creates a refined, spa-inspired cleansing experience, leaving the skin feeling soft, smooth, and comfortably nourished.",
+      "A petal-soft glycerin bar with a floral-leaning cleanse — comforting for normal to dry skin that wants a gentle, garden-fresh finish.",
     priceCents: 69900,
+    compareAtPriceCents: 89900,
     ingredients: [
       "Aqua (Water)",
       "Cocos Nucifera (Coconut) Oil",
@@ -311,9 +335,11 @@ export const products: Product[] = [
       "/images/products-img/flora soap2.png",
     ],
     badge: "Sale",
-    tagline: "From Petals to Your Palm. Natural Soap. Nothing Harsh.",
+    tagline: "Petal-soft cleanse for normal to dry skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["normal", "dry"],
+    weightGrams: 100,
+    pairsWithSlugs: ["restore", "nourish-goat-milk-aloe", "beach-soap"],
     inStock: true,
   },
   {
@@ -347,9 +373,11 @@ export const products: Product[] = [
       "/images/products-img/cloud-soap2.png",
     ],
     badge: "New",
-    tagline: "Cleanse. Brighten. Glow.",
+    tagline: "Creamy brightening cleanse for dull skin.",
     collection: "Radiance Cream Soap",
     skinConcern: ["dry", "normal", "sensitive"],
+    weightGrams: 100,
+    pairsWithSlugs: ["clarity", "cloud-soap", "flora-soap"],
     inStock: true,
   },
   {
@@ -382,9 +410,92 @@ export const products: Product[] = [
       "/images/products-img/goat-milk/goat-milk-soap-2.jpg",
     ],
     badge: "Bestseller",
-    tagline: "Most Gentle Combination. Natural Soap. Nothing Harsh.",
+    tagline: "Goat milk + aloe for dry, delicate skin.",
     collection: "Botanical Edits",
     skinConcern: ["dry", "sensitive"],
+    weightGrams: 100,
+    pairsWithSlugs: ["coral-soap", "restore", "beach-soap"],
+    inStock: true,
+  },
+  {
+    id: 11,
+    slug: "glycerin-duo",
+    name: "Glycerin Bar Duo",
+    category: "Gift Set",
+    description:
+      "Two hydrating glycerin bars — Beach and Coral — paired for bath, travel, or gifting. Set pricing applies automatically when both bars are in your cart.",
+    priceCents: 129900,
+    compareAtPriceCents: 139800,
+    ingredients: [],
+    howToUse: "Use each bar as a daily body cleanse. Keep on a dry dish between uses.",
+    caution: "For external use only. Avoid contact with eyes.",
+    images: [
+      "/images/products-img/beach-soap1.png",
+      "/images/products-img/coral-soap1.png",
+    ],
+    badge: "Gift",
+    tagline: "Two bars. One set price — PKR 1,299.",
+    collection: "Gift Sets",
+    skinConcern: ["dry", "sensitive"],
+    weightGrams: 200,
+    bundleIncludes: ["beach-soap", "coral-soap"],
+    pairsWithSlugs: ["clarity", "nourish-goat-milk-aloe"],
+    inStock: true,
+  },
+  {
+    id: 12,
+    slug: "glycerin-trio",
+    name: "Glycerin Bar Trio",
+    category: "Gift Set",
+    description:
+      "Three coastal glycerin bars — Beach, Coral, and Cloud — for a fuller body ritual or a thoughtful gift. Trio set pricing applies in cart.",
+    priceCents: 189900,
+    compareAtPriceCents: 209700,
+    ingredients: [],
+    howToUse: "Rotate bars by mood or keep one at each sink. Lather, rinse, moisturize.",
+    caution: "For external use only. Avoid contact with eyes.",
+    images: [
+      "/images/products-img/beach-soap1.png",
+      "/images/products-img/cloud-soap1.png",
+    ],
+    badge: "Gift",
+    tagline: "Three bars. Set price — PKR 1,899.",
+    collection: "Gift Sets",
+    skinConcern: ["dry", "normal", "sensitive"],
+    weightGrams: 300,
+    bundleIncludes: ["beach-soap", "coral-soap", "cloud-soap"],
+    pairsWithSlugs: ["restore", "radiance"],
+    inStock: true,
+  },
+  {
+    id: 13,
+    slug: "discovery-set",
+    name: "Discovery Set",
+    category: "Gift Set",
+    description:
+      "Five hydrating glycerin bars — Beach, Coral, Cloud, Sea Voyage, and Flora — so you can explore the full coastal edit. Discovery set pricing applies in cart.",
+    priceCents: 299900,
+    compareAtPriceCents: 349500,
+    ingredients: [],
+    howToUse: "Sample each bar across a week, then keep your favourites in rotation.",
+    caution: "For external use only. Avoid contact with eyes.",
+    images: [
+      "/images/products-img/hydrating-glycerin-hero.png",
+      "/images/products-img/flora soap1.png",
+    ],
+    badge: "Gift",
+    tagline: "Five bars. Full edit — PKR 2,999.",
+    collection: "Gift Sets",
+    skinConcern: ["dry", "normal", "oily", "sensitive"],
+    weightGrams: 500,
+    bundleIncludes: [
+      "beach-soap",
+      "coral-soap",
+      "cloud-soap",
+      "sea-voyage-soap",
+      "flora-soap",
+    ],
+    pairsWithSlugs: ["clarity", "nourish-goat-milk-aloe"],
     inStock: true,
   },
 ];
@@ -436,6 +547,16 @@ export const collections: Collection[] = [
     accent: "#5C5146",
     productSlugs: ["clarity", "balance", "restore"],
   },
+  {
+    slug: "gift-sets",
+    name: "Gift Sets",
+    tagline: "Duo. Trio. Discovery.",
+    description:
+      "Ready-to-gift glycerin sets with Duo, Trio, and Discovery pricing — mix coastal bars for bath, body, and sharing.",
+    heroImageUrl: "/images/products-img/hydrating-glycerin-hero.png",
+    accent: "#C79A56",
+    productSlugs: ["glycerin-duo", "glycerin-trio", "discovery-set"],
+  },
 ];
 
 export function getProductBySlug(slug: string): Product | undefined {
@@ -456,4 +577,12 @@ export function getProductsByCollection(collectionSlug: string): Product[] {
 
 export function getCollectionProductCount(collectionSlug: string): number {
   return getProductsByCollection(collectionSlug).length;
+}
+
+/** Expand a gift-set product into its component catalog products. */
+export function expandBundleProducts(product: Product): Product[] {
+  if (!product.bundleIncludes?.length) return [product];
+  return product.bundleIncludes
+    .map((slug) => getProductBySlug(slug))
+    .filter((p): p is Product => Boolean(p));
 }

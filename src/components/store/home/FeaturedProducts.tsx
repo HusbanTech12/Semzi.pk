@@ -18,12 +18,16 @@ export default async function FeaturedProducts() {
     );
 
   const prioritized = [
-    ...byBadge(["bestseller"]),
-    ...byBadge(["popular", "sale"]),
+    ...byBadge(["bestseller", "best seller"]),
+    ...byBadge(["new", "sale", "gift"]),
     ...featuredFromDb.filter(
-      (p) => p.inStock && !byBadge(["bestseller", "popular", "sale"]).some((b) => b.id === p.id)
+      (p) =>
+        p.inStock &&
+        !byBadge(["bestseller", "best seller", "new", "sale", "gift"]).some(
+          (b) => b.id === p.id
+        )
     ),
-    ...inStock,
+    ...inStock.filter((p) => p.category !== "Gift Set"),
   ];
 
   const seen = new Set<number>();

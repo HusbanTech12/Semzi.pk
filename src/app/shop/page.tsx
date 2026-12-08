@@ -9,8 +9,36 @@ import ProductCard from "@/components/ProductCard";
 import { useProducts } from "@/lib/use-products";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collections } from "@/lib/products";
+import { cn } from "@/lib/utils";
 
-type FilterKey = "collection";
+type FilterKey = "collection" | "category" | "price" | "skin" | "availability";
+
+const PRICE_OPTIONS = [
+  "Under PKR 1,000",
+  "PKR 1,000 – 1,500",
+  "Over PKR 1,500",
+] as const;
+
+const SKIN_OPTIONS = [
+  "dry",
+  "sensitive",
+  "oily",
+  "normal",
+  "acne-prone",
+  "damaged",
+] as const;
+
+function matchesPrice(priceCents: number, buckets: string[]): boolean {
+  if (!buckets.length) return true;
+  return buckets.some((bucket) => {
+    if (bucket === "Under PKR 1,000") return priceCents < 100_000;
+    if (bucket === "PKR 1,000 – 1,500") {
+      return priceCents >= 100_000 && priceCents <= 150_000;
+    }
+    if (bucket === "Over PKR 1,500") return priceCents > 150_000;
+    return false;
+  });
+}
 
 function DropdownFilter({
   label,
@@ -39,29 +67,33 @@ function DropdownFilter({
   const activeCount = selected.length;
 
   return (
-    <div ref={ref} className="relative min-w-0 w-full sm:max-w-xs">
+    <div ref={ref} className="relative min-w-0 w-full sm:max-w-[11.5rem]">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className={`flex w-full items-center justify-between rounded-xl border px-5 py-3 text-sm font-medium transition-all duration-300 ${
+        className={cn(
+          "flex w-full items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-300",
           open
             ? "border-accent/40 bg-accent/10 text-accent"
             : activeCount > 0
               ? "border-accent/20 bg-accent/5 text-accent"
               : "border-border bg-surface text-foreground-muted hover:border-accent/30"
-        }`}
+        )}
       >
-        <span className="flex items-center gap-2">
-          <span>{label}</span>
+        <span className="flex items-center gap-2 truncate">
+          <span className="truncate">{label}</span>
           {activeCount > 0 && (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
               {activeCount}
             </span>
           )}
         </span>
         <ChevronDown
-          className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          className={cn(
+            "h-4 w-4 shrink-0 transition-transform duration-300",
+            open && "rotate-180"
+          )}
         />
       </button>
 
@@ -72,9 +104,9 @@ function DropdownFilter({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-full right-0 left-0 z-40 mt-2 overflow-hidden rounded-xl border border-border bg-surface shadow-[0_12px_40px_-8px_rgba(43,33,24,0.15)]"
+            className="absolute top-full right-0 left-0 z-40 mt-2 min-w-[14rem] overflow-hidden rounded-xl border border-border bg-surface shadow-[0_12px_40px_-8px_rgba(43,33,24,0.15)]"
           >
-            <div className="flex flex-wrap gap-2 p-3">
+            <div className="flex max-h-64 flex-col gap-1 overflow-y-auto p-2">
               {options.map((opt) => {
                 const active = selected.includes(opt);
                 return (
@@ -82,22 +114,24 @@ function DropdownFilter({
                     type="button"
                     key={opt}
                     onClick={() => onToggle(filterKey, opt)}
-                    className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm transition-all duration-200 ${
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-all duration-200",
                       active
                         ? "border-accent/30 bg-accent/10 text-accent"
-                        : "border-border bg-background text-foreground-muted hover:border-accent/20 hover:text-foreground"
-                    }`}
+                        : "border-transparent bg-background text-foreground-muted hover:border-accent/20 hover:text-foreground"
+                    )}
                   >
                     <span
-                      className={`flex h-4 w-4 items-center justify-center rounded border transition-all duration-200 ${
+                      className={cn(
+                        "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-all duration-200",
                         active
                           ? "border-accent bg-accent text-white"
                           : "border-border"
-                      }`}
+                      )}
                     >
                       {active && <Check className="h-3 w-3" />}
                     </span>
-                    {opt}
+                    <span className="capitalize">{opt}</span>
                   </button>
                 );
               })}
@@ -109,11 +143,35 @@ function DropdownFilter({
   );
 }
 
+const emptyFilters: Record<FilterKey, string[]> = {
+  collection: [],
+  category: [],
+  price: [],
+  skin: [],
+  availability: [],
+};
+
 export default function ShopPage() {
-  const [selectedFilters, setSelectedFilters] = useState<Record<FilterKey, string[]>>({
-    collection: [],
-  });
+  const [selectedFilters, setSelectedFilters] =
+    useState<Record<FilterKey, string[]>>(emptyFilters);
   const { products, loading } = useProducts();
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const collection = params.get("collection");
+    const category = params.get("category");
+    const gift = params.get("sets");
+    setSelectedFilters((prev) => ({
+      ...prev,
+      collection: collection ? [collection] : prev.collection,
+      category: category
+        ? [category]
+        : gift === "1"
+          ? ["Gift Set"]
+          : prev.category,
+    }));
+  }, []);
 
   const collectionOptions = useMemo(() => {
     const fromProducts = products
@@ -125,7 +183,16 @@ export default function ShopPage() {
     );
   }, [products]);
 
-  const totalActive = selectedFilters.collection.length;
+  const categoryOptions = useMemo(() => {
+    return Array.from(
+      new Set(products.map((p) => p.category).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b));
+  }, [products]);
+
+  const totalActive = Object.values(selectedFilters).reduce(
+    (sum, list) => sum + list.length,
+    0
+  );
 
   function toggleFilter(key: FilterKey, val: string) {
     setSelectedFilters((prev) => ({
@@ -137,7 +204,7 @@ export default function ShopPage() {
   }
 
   function clearAll() {
-    setSelectedFilters({ collection: [] });
+    setSelectedFilters(emptyFilters);
   }
 
   const filtered = useMemo(() => {
@@ -148,9 +215,31 @@ export default function ShopPage() {
       ) {
         return false;
       }
+      if (
+        selectedFilters.category.length &&
+        !selectedFilters.category.includes(p.category)
+      ) {
+        return false;
+      }
+      if (!matchesPrice(p.priceCents, selectedFilters.price)) {
+        return false;
+      }
+      if (selectedFilters.skin.length) {
+        const concerns = p.skinConcern ?? [];
+        if (!selectedFilters.skin.some((s) => concerns.includes(s))) {
+          return false;
+        }
+      }
+      if (selectedFilters.availability.includes("In stock") && !p.inStock) {
+        return false;
+      }
       return true;
     });
   }, [products, selectedFilters]);
+
+  const activeChips = (
+    Object.entries(selectedFilters) as [FilterKey, string[]][]
+  ).flatMap(([key, values]) => values.map((val) => ({ key, val })));
 
   return (
     <>
@@ -179,7 +268,7 @@ export default function ShopPage() {
           </div>
 
           <div data-scroll-skip className="mb-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <DropdownFilter
                 label="Collection"
                 filterKey="collection"
@@ -187,16 +276,44 @@ export default function ShopPage() {
                 selected={selectedFilters.collection}
                 onToggle={toggleFilter}
               />
+              <DropdownFilter
+                label="Type"
+                filterKey="category"
+                options={categoryOptions}
+                selected={selectedFilters.category}
+                onToggle={toggleFilter}
+              />
+              <DropdownFilter
+                label="Price"
+                filterKey="price"
+                options={[...PRICE_OPTIONS]}
+                selected={selectedFilters.price}
+                onToggle={toggleFilter}
+              />
+              <DropdownFilter
+                label="Skin"
+                filterKey="skin"
+                options={[...SKIN_OPTIONS]}
+                selected={selectedFilters.skin}
+                onToggle={toggleFilter}
+              />
+              <DropdownFilter
+                label="Stock"
+                filterKey="availability"
+                options={["In stock"]}
+                selected={selectedFilters.availability}
+                onToggle={toggleFilter}
+              />
             </div>
 
-            {totalActive > 0 && (
+            {activeChips.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                {selectedFilters.collection.map((val) => (
+                {activeChips.map(({ key, val }) => (
                   <button
                     type="button"
-                    key={`collection-${val}`}
-                    onClick={() => toggleFilter("collection", val)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-accent/20 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent/20"
+                    key={`${key}-${val}`}
+                    onClick={() => toggleFilter(key, val)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-accent/20 bg-accent/10 px-3 py-1.5 text-xs font-medium capitalize text-accent transition-colors hover:bg-accent/20"
                   >
                     {val}
                     <X className="h-3 w-3" />

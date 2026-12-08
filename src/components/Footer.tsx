@@ -26,7 +26,7 @@ const footerLinks = {
       label: c.name,
       href: `/collections/${c.slug}`,
     })),
-    { label: "Gift Sets", href: "/shop" },
+    { label: "Gift Sets", href: "/shop?sets=1" },
   ],
   Company: [
     { label: "About", href: "/about" },
