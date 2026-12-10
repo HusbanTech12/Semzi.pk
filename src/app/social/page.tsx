@@ -102,7 +102,7 @@ export default function SocialPage() {
                 />
               </div>
               <p className="font-mono text-xs text-foreground-muted">
-                semzi-pk.vercel.app/social
+                www.semzi.store/social
               </p>
             </Reveal>
           </div>

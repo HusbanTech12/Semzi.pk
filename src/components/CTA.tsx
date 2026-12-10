@@ -1,11 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { toast } from "@/lib/toast";
+import { subscribeNewsletterClient } from "@/lib/newsletter-client";
 import Reveal from "./Reveal";
 
 export default function CTA() {
+  const [submitting, setSubmitting] = useState(false);
+
   return (
     <section className="bg-surface-muted py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -54,11 +58,26 @@ export default function CTA() {
                     );
                     return;
                   }
-                  form.reset();
-                  toast.success(
-                    "Welcome to Semzi",
-                    "You're on the list — 10% off details are coming soon."
-                  );
+                  setSubmitting(true);
+                  void subscribeNewsletterClient(email, "homepage-cta")
+                    .then((result) => {
+                      if (!result.success) {
+                        toast.error(
+                          "Subscribe failed",
+                          result.error || "Please try again."
+                        );
+                        return;
+                      }
+                      form.reset();
+                      toast.success(
+                        result.alreadySubscribed
+                          ? "You're already on the list"
+                          : "Welcome to Semzi",
+                        result.message ||
+                          `Use code ${result.couponCode} for 10% off your first order.`
+                      );
+                    })
+                    .finally(() => setSubmitting(false));
                 }}
               >
                 <label htmlFor="newsletter-email" className="sr-only">
@@ -71,15 +90,18 @@ export default function CTA() {
                   required
                   autoComplete="email"
                   placeholder="Enter your email"
-                  className="flex-1 rounded-lg border border-white/10 bg-white/5 px-5 py-3.5 text-sm text-background placeholder:text-foreground-muted/50 transition-all duration-300 focus:border-accent/50 focus:shadow-[0_0_20px_-4px_rgba(199,154,86,0.3)] focus:outline-none"
+                  className="min-h-11 flex-1 rounded-lg border border-white/10 bg-white/5 px-5 py-3.5 text-sm text-background placeholder:text-foreground-muted/50 transition-all duration-300 focus:border-accent/50 focus:shadow-[0_0_20px_-4px_rgba(199,154,86,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 />
                 <motion.button
                   type="submit"
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="group relative shrink-0 overflow-hidden rounded-lg bg-accent px-6 py-3.5 text-sm font-medium uppercase tracking-wider text-background"
+                  disabled={submitting}
+                  whileHover={submitting ? undefined : { scale: 1.03 }}
+                  whileTap={submitting ? undefined : { scale: 0.97 }}
+                  className="group relative min-h-11 shrink-0 overflow-hidden rounded-lg bg-accent px-6 py-3.5 text-sm font-medium uppercase tracking-wider text-background disabled:opacity-70"
                 >
-                  <span className="relative z-10">Subscribe</span>
+                  <span className="relative z-10">
+                    {submitting ? "Saving…" : "Subscribe"}
+                  </span>
                   <div className="absolute inset-0 bg-linear-to-r from-accent-strong to-accent-strong opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                 </motion.button>
               </form>

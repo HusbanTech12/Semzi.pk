@@ -36,25 +36,25 @@ function bindReveals(scope: ParentNode): ScrollTrigger[] {
 
   nodes.forEach((el, index) => {
     el.dataset.scrollBound = "1";
-    const rise = index === 0 ? 28 : 48;
+    const rise = index === 0 ? 20 : 32;
+    // Play-once — never scrub opacity (scrub caused washed/faded look on scroll).
     const tween = gsap.fromTo(
       el,
       {
         opacity: 0,
         y: rise,
-        scale: 0.975,
-        transformOrigin: "center top",
       },
       {
         opacity: 1,
         y: 0,
-        scale: 1,
-        ease: "none",
+        duration: 0.65,
+        ease: "power2.out",
+        immediateRender: false,
         scrollTrigger: {
           trigger: el,
-          start: "top 92%",
-          end: "top 58%",
-          scrub: 0.55,
+          start: "top 90%",
+          toggleActions: "play none none none",
+          once: true,
           invalidateOnRefresh: true,
         },
       }
@@ -73,17 +73,18 @@ function bindReveals(scope: ParentNode): ScrollTrigger[] {
       delete grid.dataset.scrollBound;
       return;
     }
-    gsap.set(items, { opacity: 0, y: 36 });
+    gsap.set(items, { opacity: 0, y: 28 });
     const tween = gsap.to(items, {
       opacity: 1,
       y: 0,
-      duration: 0.7,
-      ease: "power3.out",
-      stagger: 0.1,
+      duration: 0.6,
+      ease: "power2.out",
+      stagger: 0.08,
       scrollTrigger: {
         trigger: grid,
-        start: "top 85%",
-        toggleActions: "play none none reverse",
+        start: "top 88%",
+        toggleActions: "play none none none",
+        once: true,
         invalidateOnRefresh: true,
       },
     });
@@ -94,13 +95,8 @@ function bindReveals(scope: ParentNode): ScrollTrigger[] {
 }
 
 /**
- * Auto scroll-driven reveals for storefront pages:
- * - every `main section`
- * - `[data-scroll-reveal]` blocks
- * - `[data-scroll-grid]` children (stagger)
- *
- * Skips home ScrollSection/ScrollStagger trees and `data-scroll-skip` regions.
- * Re-binds when async content mounts (shop/PDP grids).
+ * Auto scroll reveals for storefront pages.
+ * Opacity plays once — never scrubbed — so content stays crisp while scrolling.
  */
 export default function PageScrollReveal() {
   const pathname = usePathname();

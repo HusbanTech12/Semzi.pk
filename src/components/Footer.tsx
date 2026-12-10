@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
@@ -15,6 +16,7 @@ import { contactInfo, contactLinks } from "@/lib/contact";
 import { collections } from "@/lib/products";
 import { socialPlatforms } from "@/lib/social";
 import { toast } from "@/lib/toast";
+import { subscribeNewsletterClient } from "@/lib/newsletter-client";
 import SocialGlyph from "@/components/SocialGlyph";
 import SemziLogo from "@/components/SemziLogo";
 
@@ -30,6 +32,7 @@ const footerLinks = {
   ],
   Company: [
     { label: "About", href: "/about" },
+    { label: "Journal", href: "/journal" },
     { label: "Social", href: "/social" },
     { label: "Contact", href: "/contact" },
   ],
@@ -51,6 +54,7 @@ const paymentMethods = [
 
 export default function Footer() {
   const { fadeUp } = useAnimations();
+  const [submitting, setSubmitting] = useState(false);
 
   return (
     <footer className="relative overflow-hidden bg-footer pt-16 text-white lg:pt-24">
@@ -108,14 +112,32 @@ export default function Footer() {
                   const form = e.currentTarget;
                   const email = new FormData(form).get("email");
                   if (typeof email !== "string" || !email.trim()) {
-                    toast.error("Email required", "Enter your email to join the journal.");
+                    toast.error(
+                      "Email required",
+                      "Enter your email to join the journal."
+                    );
                     return;
                   }
-                  form.reset();
-                  toast.success(
-                    "You're on the list",
-                    "Welcome to the Semzi journal."
-                  );
+                  setSubmitting(true);
+                  void subscribeNewsletterClient(email, "footer")
+                    .then((result) => {
+                      if (!result.success) {
+                        toast.error(
+                          "Subscribe failed",
+                          result.error || "Please try again."
+                        );
+                        return;
+                      }
+                      form.reset();
+                      toast.success(
+                        result.alreadySubscribed
+                          ? "You're already on the list"
+                          : "You're on the list",
+                        result.message ||
+                          "Welcome — check your inbox for code SEMZI10."
+                      );
+                    })
+                    .finally(() => setSubmitting(false));
                 }}
               >
                 <label htmlFor="footer-newsletter-email" className="sr-only">
@@ -128,14 +150,15 @@ export default function Footer() {
                   autoComplete="email"
                   required
                   placeholder="Enter your email"
-                  className="flex-1 rounded-sm border border-white/25 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/50 transition-all duration-300 focus:border-accent focus:outline-none focus:shadow-[0_0_20px_-4px_rgba(199,154,86,0.25)]"
+                  className="min-h-11 flex-1 rounded-sm border border-white/25 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/50 transition-all duration-300 focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus:shadow-[0_0_20px_-4px_rgba(199,154,86,0.25)]"
                 />
                 <motion.button
                   type="submit"
+                  disabled={submitting}
                   aria-label="Subscribe to the journal"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="rounded-sm bg-accent px-4 py-2.5 text-footer transition-colors hover:bg-accent-strong"
+                  whileHover={submitting ? undefined : { scale: 1.05 }}
+                  whileTap={submitting ? undefined : { scale: 0.95 }}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm bg-accent px-4 py-2.5 text-footer transition-colors hover:bg-accent-strong disabled:opacity-70"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </motion.button>
@@ -150,7 +173,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.name}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-all duration-300 hover:border-accent/50 hover:bg-accent/15 hover:text-accent"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-all duration-300 hover:border-accent/50 hover:bg-accent/15 hover:text-accent"
                 >
                   <SocialGlyph name={social.name} className="h-4 w-4" />
                 </Link>

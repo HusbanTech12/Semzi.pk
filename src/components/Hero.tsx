@@ -171,14 +171,15 @@ export default function Hero() {
       className={useAutoplay ? "relative h-screen" : "relative h-[200vh]"}
     >
       <div className="relative sticky top-0 h-screen overflow-hidden bg-foreground">
-        {/* Poster paints first; video fades in when ready */}
+        {/* Poster paints first (LCP); video mounts after idle */}
         <Image
           src="/videos/soap-preview.jpg"
-          alt=""
+          alt="Semzi handmade natural soap bars"
           fill
           priority
+          fetchPriority="high"
           sizes="100vw"
-          className={`absolute inset-0 object-cover transition-opacity duration-700 ${
+          className={`absolute inset-0 object-cover object-[62%_center] sm:object-center transition-opacity duration-700 ${
             videoReady ? "opacity-0" : "opacity-100"
           }`}
         />
@@ -190,11 +191,11 @@ export default function Hero() {
             muted
             loop={useAutoplay}
             playsInline
-            preload="metadata"
+            preload="none"
             controls={false}
             disablePictureInPicture
             poster="/videos/soap-preview.jpg"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 [&::-webkit-media-controls]:hidden [&::-webkit-media-controls-start-playback-button]:hidden [&::-webkit-media-controls-enclosure]:hidden ${
+            className={`absolute inset-0 h-full w-full object-cover object-[62%_center] sm:object-center transition-opacity duration-700 [&::-webkit-media-controls]:hidden [&::-webkit-media-controls-start-playback-button]:hidden [&::-webkit-media-controls-enclosure]:hidden ${
               videoReady ? "opacity-100" : "opacity-0"
             }`}
           >
@@ -202,14 +203,14 @@ export default function Hero() {
           </video>
         )}
 
-        {/* Stronger on mobile so white copy stays readable over the film */}
+        {/* Dark scrim — mobile-first so cream/gold copy stays WCAG-readable */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-linear-to-b from-foreground/70 via-foreground/45 to-foreground/55 sm:bg-linear-to-r sm:from-foreground/75 sm:via-foreground/35 sm:to-transparent"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-foreground/80 via-foreground/55 to-foreground/70 sm:bg-linear-to-r sm:from-foreground/80 sm:via-foreground/40 sm:to-foreground/15"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-linear-to-r from-foreground/55 via-transparent to-transparent sm:hidden"
+          className="pointer-events-none absolute inset-0 bg-linear-to-t from-foreground/50 via-transparent to-transparent sm:hidden"
         />
 
         <div className="absolute inset-0 z-10 flex items-center overflow-hidden">
@@ -219,7 +220,7 @@ export default function Hero() {
                 initial={fadeLeft.initial}
                 animate={fadeLeft.animate}
                 transition={{ ...(fadeLeft.transition ?? {}), delay: 0.08 }}
-                className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent"
+                className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-subtle"
               >
                 Handmade · Honest
               </motion.p>
@@ -232,22 +233,18 @@ export default function Hero() {
                   duration: 0.85,
                   delay: 0.16,
                 }}
-                className="font-serif text-3xl font-bold leading-[1.2] sm:text-4xl lg:text-5xl"
+                className="font-serif text-3xl font-bold leading-[1.2] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)] sm:text-4xl lg:text-5xl"
               >
-                <span className="bg-linear-to-r from-white via-accent-subtle to-accent bg-clip-text text-transparent drop-shadow-[0_2px_24px_rgba(201,163,107,0.45)]">
-                  Natural Soap
-                </span>
+                Natural Soap
                 <br />
-                <span className="bg-linear-to-r from-white via-accent-subtle to-accent bg-clip-text text-transparent drop-shadow-[0_2px_24px_rgba(201,163,107,0.45)]">
-                  Nothing Harsh
-                </span>
+                <span className="text-accent-subtle">Nothing Harsh</span>
               </motion.h1>
 
               <motion.p
                 initial={fadeLeft.initial}
                 animate={fadeLeft.animate}
                 transition={{ ...(fadeLeft.transition ?? {}), delay: 0.28 }}
-                className="max-w-sm text-sm font-medium leading-relaxed text-white/85 sm:text-base"
+                className="max-w-sm text-sm font-medium leading-relaxed text-white/90 sm:text-base"
               >
                 Small-batch bars for skin and hair — clean ingredients, no harsh
                 extras.
@@ -261,14 +258,14 @@ export default function Hero() {
               >
                 <Link
                   href="/#best-sellers"
-                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-background transition-colors duration-300 hover:bg-accent-strong"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-foreground transition-colors duration-300 hover:bg-accent-strong hover:text-background"
                 >
                   Shop Best Sellers
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-white backdrop-blur-sm transition-all duration-300 hover:border-white/60 hover:bg-white/20"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/45 bg-white/15 px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-white backdrop-blur-sm transition-all duration-300 hover:border-white/70 hover:bg-white/25"
                 >
                   Our Ethos
                 </Link>

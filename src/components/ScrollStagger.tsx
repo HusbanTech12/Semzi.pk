@@ -44,13 +44,15 @@ export default function ScrollStagger({
       const tween = gsap.to(items, {
         opacity: 1,
         y: 0,
-        duration: 0.75,
-        ease: "power3.out",
+        duration: 0.65,
+        ease: "power2.out",
         stagger,
         scrollTrigger: {
           trigger: root,
           start,
-          toggleActions: "play none none reverse",
+          // Play once — reverse was fading content back out on scroll-up.
+          toggleActions: "play none none none",
+          once: true,
           invalidateOnRefresh: true,
         },
       });

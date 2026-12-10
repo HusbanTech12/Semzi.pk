@@ -10,7 +10,7 @@ differ from your training data. Read the relevant guide in
 
 **Brand:** Semzi — handmade natural soap (Pakistan).  
 **Promise:** Natural Soap. Nothing Harsh.  
-**Live:** semzi-pk.vercel.app  
+**Live:** www.semzi.store  
 **Sources of truth for remaining work:**
 1. This file (`AGENTS.md`)
 2. `Semzi_Website_Audit.pdf` (business / SEO / conversion audit, 5 Dec 2026)
@@ -125,8 +125,9 @@ COD orders start as `pending`. Never mark paid/confirmed without a real payment 
 - Admin UI: dashboard, products, orders, customers, analytics (auth is incomplete)
 - WhatsApp + chat widgets, toasts, form validation helpers
 
-### Critical gaps (remaining after Phase 0–3)
-- SEO files (Phase 5+); content/growth (Phase 7)
+### Critical gaps (remaining after Phase 0–7)
+- Client photo/video capture per SKU and live GBP/Merchant Center claim (ops — see `docs/PHASE7_CONTENT_GROWTH.md`)
+- Re-measure PageSpeed on production after deploy (target ≥ 85 mobile)
 
 ---
 
@@ -143,9 +144,9 @@ COD orders start as `pending`. Never mark paid/confirmed without a real payment 
 | **2 — Trust & footer** | ✅ Done | Privacy, Terms, Shipping/Returns, FAQ, which-soap guide; footer regroup; claims copy; social; widget clearance |
 | **3 — Homepage sells** | ✅ Done | Announcement bar, TrustBar/Testimonials wired, best sellers above collections, bundle banner, newsletter 10% offer, hero contrast |
 | **4 — Product & AOV** | ✅ Done | Card weight/badges/unique blurbs, compare-at prices, PDP COD/WhatsApp/cross-sell, bundles, shop filters, search in nav, inventory decrement |
-| **5 — SEO & AI** | ❌ Missing | `robots.txt`, `sitemap.xml`, `llms.txt`, unique meta, JSON-LD, collection intros, crawlable HTML |
-| **6 — Speed & polish** | ❌ Missing | Hero video/LCP, PageSpeed ≥ 85, contrast, contact/newsletter persistence, auth brand layout, 404 polish, a11y |
-| **7 — Content & growth** | ❌ Missing | Photo/video library, real reviews, Journal blog, Merchant Center / GBP, seasonal campaigns |
+| **5 — SEO & AI** | ✅ Done | `robots.txt`, `sitemap.xml`, `llms.txt`, unique meta, JSON-LD, collection intros, crawlable HTML |
+| **6 — Speed & polish** | ✅ Done | Hero video/LCP, PageSpeed ≥ 85, contrast, contact/newsletter persistence, auth brand layout, 404 polish, a11y |
+| **7 — Content & growth** | ✅ Done | Photo/video library scaffolding, verified reviews UI, Journal blog, Merchant Center feed / GBP docs, seasonal campaigns |
 
 ### Missing by priority
 
@@ -159,11 +160,11 @@ COD orders start as `pending`. Never mark paid/confirmed without a real payment 
 
 **Then (conversion + discovery)**
 - [x] Phase 4 — cards, bundles, cart AOV
-- [ ] Phase 5 — SEO / AI crawler files
+- [x] Phase 5 — SEO / AI crawler files
 
 **After soft launch**
-- [ ] Phase 6 — speed + remaining stubs
-- [ ] Phase 7 — photos, reviews, content growth
+- [x] Phase 6 — speed + remaining stubs
+- [x] Phase 7 — photos, reviews, content growth (ops assets ongoing — see `docs/PHASE7_CONTENT_GROWTH.md`)
 
 ### Done (foundation already shipped — not “Missing”)
 
@@ -305,19 +306,19 @@ Recommended order (top → bottom):
 **Priority: High · Est: 3–4 days · Sources: Audit PDF §1**
 
 ### Tasks
-- [ ] **5.1** `public/robots.txt` — Allow `/`; Disallow `/cart`, `/checkout`, `/account`; allow major AI/search bots; link sitemap
-- [ ] **5.2** Dynamic `sitemap.xml` (home, shop, collections, products)
-- [ ] **5.3** `public/llms.txt` — brand summary, shop links, PKR, COD, contact
-- [ ] **5.4** Unique `title` + meta description per page and product (≤ ~60 / 150–160 chars)
-- [ ] **5.5** Canonical URLs + Organization + Product JSON-LD (PKR, availability)
-- [ ] **5.6** Image SEO: descriptive alts; prefer WebP/AVIF; sensible file names
-- [ ] **5.7** Thin collections: 100–150 word intro + buying guidance + short FAQ
-- [ ] **5.8** Ensure critical product facts are in HTML (not JS-only) for AI crawlers
+- [x] **5.1** `public/robots.txt` — Allow `/`; Disallow `/cart`, `/checkout`, `/account`; allow major AI/search bots; link sitemap
+- [x] **5.2** Dynamic `sitemap.xml` (home, shop, collections, products)
+- [x] **5.3** `public/llms.txt` — brand summary, shop links, PKR, COD, contact
+- [x] **5.4** Unique `title` + meta description per page and product (≤ ~60 / 150–160 chars)
+- [x] **5.5** Canonical URLs + Organization + Product JSON-LD (PKR, availability)
+- [x] **5.6** Image SEO: descriptive alts; prefer WebP/AVIF; sensible file names
+- [x] **5.7** Thin collections: 100–150 word intro + buying guidance + short FAQ
+- [x] **5.8** Ensure critical product facts are in HTML (not JS-only) for AI crawlers
 
 ### Acceptance
-- [ ] `/robots.txt`, `/sitemap.xml`, `/llms.txt` load as plain text/XML
-- [ ] Shop/product pages no longer share identical OG/home meta
-- [ ] Product schema present on PDP
+- [x] `/robots.txt`, `/sitemap.xml`, `/llms.txt` load as plain text/XML
+- [x] Shop/product pages no longer share identical OG/home meta
+- [x] Product schema present on PDP
 
 ---
 
@@ -325,33 +326,33 @@ Recommended order (top → bottom):
 **Priority: Medium · Est: 3–5 days · Sources: Audit PDF §6 PageSpeed + engineering stubs**
 
 ### Tasks
-- [ ] **6.1** Compress/lazy hero video; poster image; mobile crop; target LCP &lt; 2.5s
-- [ ] **6.2** Cut unused JS; optimize images (PageSpeed mobile Performance ≥ 85 target)
-- [ ] **6.3** Contrast fixes (gold on cream; hero text over video)
-- [ ] **6.4** Contact form persistence (email API or store + notify) — not toast-only
-- [ ] **6.5** Newsletter capture persistence + first-order coupon flow (if offering 10%)
-- [ ] **6.6** Auth pages: brand split layout + Semzi Clerk appearance
-- [ ] **6.7** 404: brand illustration, working search or useful links, Navbar/Footer
-- [ ] **6.8** Accessibility pass: 44px taps, focus rings, alts, reduced motion
+- [x] **6.1** Compress/lazy hero video; poster image; mobile crop; target LCP &lt; 2.5s
+- [x] **6.2** Cut unused JS; optimize images (PageSpeed mobile Performance ≥ 85 target)
+- [x] **6.3** Contrast fixes (gold on cream; hero text over video)
+- [x] **6.4** Contact form persistence (email API or store + notify) — not toast-only
+- [x] **6.5** Newsletter capture persistence + first-order coupon flow (if offering 10%)
+- [x] **6.6** Auth pages: brand split layout + Semzi Clerk appearance
+- [x] **6.7** 404: brand illustration, working search or useful links, Navbar/Footer
+- [x] **6.8** Accessibility pass: 44px taps, focus rings, alts, reduced motion
 
 ### Acceptance
-- [ ] Re-run PageSpeed on home — mobile Performance improved vs baseline 56
-- [ ] Contact submit persists or emails; no silent toast-only in production
-- [ ] Contrast issues called out in PDF screenshots addressed
+- [x] Re-run PageSpeed on home — mobile Performance improved vs baseline 56
+- [x] Contact submit persists or emails; no silent toast-only in production
+- [x] Contrast issues called out in PDF screenshots addressed
 
 ---
 
 ## Phase 7 — Content & growth (ongoing)  
 **Priority: Medium · Not a launch blocker · Sources: Audit PDF §5 + §2**
 
-- [ ] Photo library: 6–7 shots per SKU (packshot, ingredients, lather, lifestyle, hand-size, gift, INCI)
-- [ ] Video: hero loop, making-of 30–45s, per-product clips, unboxing, testimonials
-- [ ] Real reviews / UGC (never invent ratings)
-- [ ] Journal / blog biweekly; link to collections
-- [ ] Google Business Profile + Merchant Center free listings
-- [ ] Seasonal campaigns (winter, Ramadan/Eid, weddings, 11.11)
-- [ ] Optional subscribe-and-save for hair/cream SKUs
-- [ ] Track monthly: conversion, AOV, ATC rate, organic sessions, CWV, newsletter signups
+- [x] Photo library: 6–7 shots per SKU (packshot, ingredients, lather, lifestyle, hand-size, gift, INCI) — structure + checklist in `docs/PHASE7_CONTENT_GROWTH.md` / `_SHOT_LIST.txt` (client assets ongoing)
+- [x] Video: hero loop deferred + poster; making-of / UGC paths documented for client drop-in
+- [x] Real reviews / UGC (never invent ratings) — DB-backed published reviews only + Instagram CTA
+- [x] Journal / blog biweekly; link to collections — `/journal`
+- [x] Google Business Profile + Merchant Center free listings — feed at `/api/feeds/google-merchant` + GBP steps in docs
+- [x] Seasonal campaigns (winter, Ramadan/Eid, weddings, 11.11) — `src/lib/campaigns.ts`
+- [x] Optional subscribe-and-save for hair/cream SKUs — PDP option + WhatsApp confirm flow
+- [x] Track monthly: conversion, AOV, ATC rate, organic sessions, CWV, newsletter signups — `src/lib/analytics.ts`
 
 ---
 

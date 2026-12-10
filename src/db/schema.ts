@@ -76,6 +76,8 @@ export const orders = pgTable("orders", {
   status: text("status").notNull().default("pending"),
   subtotalCents: integer("subtotal_cents").notNull(),
   shippingCents: integer("shipping_cents").notNull().default(0),
+  discountCents: integer("discount_cents").notNull().default(0),
+  couponCode: text("coupon_code"),
   totalCents: integer("total_cents").notNull(),
   shippingAddress: jsonb("shipping_address"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -99,8 +101,59 @@ export const reviews = pgTable("reviews", {
     .notNull()
     .references(() => products.id),
   userId: text("user_id").notNull(),
+  /** Display name only — never store full Clerk PII here. */
+  displayName: text("display_name"),
   rating: integer("rating").notNull(),
   body: text("body"),
   verifiedPurchase: boolean("verified_purchase").default(false),
+  /** Admin must approve before public display. */
+  isPublished: boolean("is_published").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const contactMessages = pgTable("contact_messages", {
+  id: serial("id").primaryKey(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email").notNull(),
+  subject: text("subject"),
+  message: text("message").notNull(),
+  status: text("status").notNull().default("new"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const newsletterSubscribers = pgTable("newsletter_subscribers", {
+  id: serial("id").primaryKey(),
+  email: text("email").unique().notNull(),
+  source: text("source").default("site"),
+  couponCode: text("coupon_code"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/** Percent or fixed-amount coupons (amounts in paise). */
+export const coupons = pgTable("coupons", {
+  id: serial("id").primaryKey(),
+  code: text("code").unique().notNull(),
+  description: text("description"),
+  percentOff: integer("percent_off"),
+  amountOffCents: integer("amount_off_cents"),
+  maxRedemptions: integer("max_redemptions"),
+  redemptionCount: integer("redemption_count").notNull().default(0),
+  /** One redemption per email when true (welcome 10%). */
+  perEmailOnce: boolean("per_email_once").notNull().default(true),
+  firstOrderOnly: boolean("first_order_only").notNull().default(true),
+  isActive: boolean("is_active").notNull().default(true),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const couponRedemptions = pgTable("coupon_redemptions", {
+  id: serial("id").primaryKey(),
+  couponId: integer("coupon_id")
+    .notNull()
+    .references(() => coupons.id),
+  orderId: integer("order_id").references(() => orders.id),
+  email: text("email").notNull(),
+  discountCents: integer("discount_cents").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

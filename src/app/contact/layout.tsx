@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { contactInfo } from "@/lib/contact";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Questions about ingredients, shipping, or your order? Email ${contactInfo.email} or call ${contactInfo.phoneDisplay} — we reply within 24 hours.`,
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Semzi",
+  description: `Questions about ingredients, shipping, or your order? Email ${contactInfo.email} or WhatsApp ${contactInfo.phoneDisplay}.`,
+  path: "/contact",
+});
 
-export default function ContactLayout({ children }: { children: React.ReactNode }) {
+export default function ContactLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return <>{children}</>;
 }

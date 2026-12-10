@@ -2,9 +2,12 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { isAdminUserId } from "@/lib/admin-auth";
+import { readdirSync, readFileSync } from "fs";
+import { join } from "path";
 
 /**
- * One-off schema migrate. Requires ADMIN + MIGRATE_SECRET.
+ * Schema migrate. Requires ADMIN + MIGRATE_SECRET.
+ * Runs every `drizzle/*.sql` file in sorted order (idempotent IF NOT EXISTS).
  * Returns 404 when unauthorized so the route is not discoverable.
  */
 export async function GET(request: NextRequest) {
@@ -23,8 +26,6 @@ export async function GET(request: NextRequest) {
   }
 
   const { default: postgres } = await import("postgres");
-  const { readFileSync } = await import("fs");
-  const { join } = await import("path");
 
   const sql = postgres(process.env.DATABASE_URL!, {
     ssl: "require",
@@ -32,21 +33,32 @@ export async function GET(request: NextRequest) {
   });
 
   try {
-    const migration = readFileSync(
-      join(process.cwd(), "drizzle/0000_sticky_blockbuster.sql"),
-      "utf8"
-    );
-    const statements = migration
-      .split("--> statement-breakpoint")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const drizzleDir = join(process.cwd(), "drizzle");
+    const files = readdirSync(drizzleDir)
+      .filter((f) => f.endsWith(".sql"))
+      .sort();
 
-    for (const stmt of statements) {
-      await sql.unsafe(stmt);
+    const ran: string[] = [];
+
+    for (const file of files) {
+      const migration = readFileSync(join(drizzleDir, file), "utf8");
+      const statements = migration
+        .split("--> statement-breakpoint")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      for (const stmt of statements) {
+        await sql.unsafe(stmt);
+      }
+      ran.push(file);
     }
 
     await sql.end();
-    return NextResponse.json({ success: true, message: "Migration completed" });
+    return NextResponse.json({
+      success: true,
+      message: "Migration completed",
+      files: ran,
+    });
   } catch (e: unknown) {
     await sql.end().catch(() => {});
     const message = e instanceof Error ? e.message : "Migration failed";

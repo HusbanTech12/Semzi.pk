@@ -71,14 +71,16 @@ const contactDetails: ContactDetail[] = [
 ];
 
 type ContactForm = {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   subject: string;
   message: string;
 };
 
 const initialContactForm: ContactForm = {
-  name: "",
+  firstName: "",
+  lastName: "",
   email: "",
   subject: "",
   message: "",
@@ -88,6 +90,7 @@ export default function ContactPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [form, setForm] = useState<ContactForm>(initialContactForm);
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
   const { cardHover } = useAnimations();
 
   function setField<K extends keyof ContactForm>(key: K, value: ContactForm[K]) {
@@ -101,10 +104,11 @@ export default function ContactPage() {
     }
   }
 
-  function handleContactSubmit(e: FormEvent) {
+  async function handleContactSubmit(e: FormEvent) {
     e.preventDefault();
     const nextErrors = collectErrors([
-      ["name", validateName(form.name, "Name")],
+      ["firstName", validateName(form.firstName, "First name")],
+      ["lastName", validateName(form.lastName, "Last name")],
       ["email", validateEmail(form.email)],
       ["message", validateMessage(form.message)],
     ]);
@@ -114,9 +118,38 @@ export default function ContactPage() {
       toast.error("Check the form", message);
       return;
     }
-    setForm(initialContactForm);
-    setErrors({});
-    toast.success("Message sent", "We'll reply within 24 hours.");
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          email: form.email.trim(),
+          subject: form.subject.trim(),
+          message: form.message.trim(),
+        }),
+      });
+      const data = (await res.json()) as {
+        success?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to send message");
+      }
+      setForm(initialContactForm);
+      setErrors({});
+      toast.success("Message sent", "We'll reply within 24 hours.");
+    } catch (err) {
+      toast.error(
+        "Could not send",
+        err instanceof Error ? err.message : "Please try again or WhatsApp us."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -236,20 +269,58 @@ export default function ContactPage() {
                   className="space-y-4 rounded-2xl border border-border/70 bg-surface p-6 card-glow-brown sm:p-8"
                   onSubmit={handleContactSubmit}
                 >
-                  <FormField id="contact-name" label="Name" error={errors.name}>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      name="name"
-                      autoComplete="name"
-                      value={form.name}
-                      onChange={(e) => setField("name", e.target.value)}
-                      aria-invalid={!!errors.name}
-                      aria-describedby={errors.name ? "contact-name-error" : undefined}
-                      placeholder="Your name"
-                      className={fieldClassName(errors.name, "bg-background")}
-                    />
-                  </FormField>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField
+                      id="contact-first-name"
+                      label="First name"
+                      error={errors.firstName}
+                    >
+                      <input
+                        id="contact-first-name"
+                        type="text"
+                        name="firstName"
+                        autoComplete="given-name"
+                        value={form.firstName}
+                        onChange={(e) => setField("firstName", e.target.value)}
+                        aria-invalid={!!errors.firstName}
+                        aria-describedby={
+                          errors.firstName
+                            ? "contact-first-name-error"
+                            : undefined
+                        }
+                        placeholder="First name"
+                        className={fieldClassName(
+                          errors.firstName,
+                          "bg-background"
+                        )}
+                      />
+                    </FormField>
+                    <FormField
+                      id="contact-last-name"
+                      label="Last name"
+                      error={errors.lastName}
+                    >
+                      <input
+                        id="contact-last-name"
+                        type="text"
+                        name="lastName"
+                        autoComplete="family-name"
+                        value={form.lastName}
+                        onChange={(e) => setField("lastName", e.target.value)}
+                        aria-invalid={!!errors.lastName}
+                        aria-describedby={
+                          errors.lastName
+                            ? "contact-last-name-error"
+                            : undefined
+                        }
+                        placeholder="Last name"
+                        className={fieldClassName(
+                          errors.lastName,
+                          "bg-background"
+                        )}
+                      />
+                    </FormField>
+                  </div>
                   <FormField id="contact-email" label="Email" error={errors.email}>
                     <input
                       id="contact-email"
@@ -301,11 +372,12 @@ export default function ContactPage() {
                   </FormField>
                   <motion.button
                     type="submit"
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full rounded-lg bg-accent py-3 text-sm uppercase tracking-wider text-background shadow-[0_10px_30px_-12px_rgba(142,106,56,0.65)] transition-colors hover:bg-accent-strong"
+                    disabled={submitting}
+                    whileHover={submitting ? undefined : { scale: 1.01 }}
+                    whileTap={submitting ? undefined : { scale: 0.98 }}
+                    className="min-h-11 w-full rounded-lg bg-accent py-3 text-sm uppercase tracking-wider text-background shadow-[0_10px_30px_-12px_rgba(142,106,56,0.65)] transition-colors hover:bg-accent-strong disabled:opacity-70"
                   >
-                    Send Message
+                    {submitting ? "Sending…" : "Send Message"}
                   </motion.button>
                 </motion.form>
               </Reveal>

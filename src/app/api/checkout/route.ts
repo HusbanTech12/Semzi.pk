@@ -66,10 +66,14 @@ export async function POST(request: NextRequest) {
       normalized.paymentMethod = "cod";
     }
 
+    const couponCode =
+      typeof body.couponCode === "string" ? body.couponCode.trim() : null;
+
     const orderId = await createOrder({
       // Never trust body.userId — session only (guests = null)
       userId: clerkUserId ?? undefined,
       shippingAddress: normalized,
+      couponCode: couponCode || null,
       items: items.map(
         (item: {
           variantId: number;
@@ -96,7 +100,10 @@ export async function POST(request: NextRequest) {
       message.includes("Insufficient stock") ||
       message.includes("No variant") ||
       message.includes("Invalid item") ||
-      message.includes("must include")
+      message.includes("must include") ||
+      message.includes("coupon") ||
+      message.includes("Coupon") ||
+      message.includes("welcome")
         ? 400
         : 500;
     return NextResponse.json({ success: false, error: message }, { status });

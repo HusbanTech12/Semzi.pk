@@ -108,7 +108,7 @@ export default function Navbar() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search products"
-              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                 transparent
                   ? "text-white hover:bg-white/15"
                   : "text-foreground hover:bg-accent/10"
@@ -119,7 +119,7 @@ export default function Navbar() {
             <Link
               href={isSignedIn ? "/account" : "/sign-in"}
               aria-label={isSignedIn ? "Account" : "Sign in"}
-              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                 transparent
                   ? "text-white hover:bg-white/15"
                   : "text-foreground hover:bg-accent/10"
@@ -129,10 +129,10 @@ export default function Navbar() {
             </Link>
             <Link
               href="/shop"
-              className={`hidden items-center rounded-xl px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-all duration-300 sm:inline-flex sm:px-5 ${
+              className={`hidden min-h-11 items-center rounded-xl px-3.5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-all duration-300 sm:inline-flex sm:px-5 ${
                 transparent
                   ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25"
-                  : "bg-accent text-background hover:bg-accent-strong"
+                  : "bg-accent text-foreground hover:bg-accent-strong hover:text-background"
               }`}
             >
               Shop
@@ -145,7 +145,7 @@ export default function Navbar() {
                   ? `Open cart, ${totalItems} items`
                   : "Open cart"
               }
-              className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+              className={`relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
                 transparent
                   ? "text-white hover:bg-white/15"
                   : "text-foreground hover:bg-accent/10"
@@ -164,7 +164,7 @@ export default function Navbar() {
               aria-label="Open menu"
               aria-expanded={mobileOpen}
               aria-controls="site-menu"
-              className={`group/menu inline-flex shrink-0 items-center gap-2.5 rounded-full px-2 py-2.5 transition-all duration-300 hover:bg-white/10 sm:px-3 ${
+              className={`group/menu inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-full px-2 py-2.5 transition-all duration-300 hover:bg-white/10 sm:px-3 ${
                 transparent ? "text-white" : "text-foreground hover:bg-accent/10"
               }`}
             >

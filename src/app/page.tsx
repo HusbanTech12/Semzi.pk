@@ -7,6 +7,7 @@ import ShopByCategory from "@/components/ShopByCategory";
 import FeaturedProducts from "@/components/store/home/FeaturedProducts";
 import FeaturedProductsFallback from "@/components/store/home/FeaturedProductsFallback";
 import BundleOfferBanner from "@/components/BundleOfferBanner";
+import SeasonalCampaignBanner from "@/components/SeasonalCampaignBanner";
 import BrandStory from "@/components/BrandStory";
 import Testimonials from "@/components/Testimonials";
 import CTA from "@/components/CTA";
@@ -38,6 +39,10 @@ export default function Home() {
 
         <ScrollSection intensity="strong">
           <BundleOfferBanner />
+        </ScrollSection>
+
+        <ScrollSection intensity="subtle">
+          <SeasonalCampaignBanner />
         </ScrollSection>
 
         <ScrollSection intensity="normal">

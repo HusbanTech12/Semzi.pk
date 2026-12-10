@@ -1,5 +1,6 @@
 import { contactLinks } from "@/lib/contact";
 import { formatOrderPkr } from "@/lib/commerce";
+import { absoluteUrl } from "@/lib/seo";
 
 export function whatsappHref(message: string): string {
   return `${contactLinks.whatsapp}?text=${encodeURIComponent(message)}`;
@@ -12,7 +13,7 @@ export function productWhatsAppMessage(product: {
 }): string {
   return [
     `Hi Semzi — I'd like to order ${product.name}.`,
-    `Product: https://semzi-pk.vercel.app/product/${product.slug}`,
+    `Product: ${absoluteUrl(`/product/${product.slug}`)}`,
     `Price: ${formatOrderPkr(product.priceCents)}`,
     "Please confirm COD and delivery.",
   ].join("\n");

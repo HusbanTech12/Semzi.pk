@@ -5,7 +5,7 @@ const postgres = require('postgres');
 
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
-const BASE_URL = 'https://semzi.com';
+const BASE_URL = 'https://www.semzi.store';
 const OUTPUT_DIR = path.join(__dirname, '..', 'public', 'qrcodes');
 
 async function fetchProductsFromDB() {

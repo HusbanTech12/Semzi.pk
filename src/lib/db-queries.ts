@@ -8,6 +8,7 @@ import {
   normalizeShippingAddress,
   type BundlePricedLine,
 } from "@/lib/commerce";
+import { quoteCoupon, recordCouponRedemption } from "@/lib/coupons";
 import type { OrderResult } from "@/lib/order-types";
 import { eq, and, asc, desc, gte, sql } from "drizzle-orm";
 
@@ -339,6 +340,8 @@ export async function createOrder(data: {
   shippingCents?: number;
   totalCents?: number;
   shippingAddress?: Record<string, unknown> | null;
+  /** Optional newsletter / promo code — validated server-side. */
+  couponCode?: string | null;
   items: {
     variantId: number;
     productId?: number;
@@ -354,7 +357,14 @@ export async function createOrder(data: {
     data.shippingAddress ?? undefined
   );
 
-  return db.transaction(async (tx) => {
+  type CreatedOrder = {
+    id: number;
+    couponId: number | null;
+    discountCents: number;
+    email: string;
+  };
+
+  const created = await db.transaction(async (tx): Promise<CreatedOrder> => {
     const listLines: BundlePricedLine[] = [];
 
     for (const item of data.items) {
@@ -397,8 +407,31 @@ export async function createOrder(data: {
       0
     );
     const subtotalCents = Math.max(0, listSubtotal - savingsCents);
-    const shippingCents = calcShippingCents(subtotalCents);
-    const totalCents = subtotalCents + shippingCents;
+
+    let discountCents = 0;
+    let appliedCouponCode: string | null = null;
+    let appliedCouponId: number | null = null;
+
+    const rawCoupon = data.couponCode?.trim();
+    if (rawCoupon) {
+      const email =
+        typeof shippingAddress?.email === "string"
+          ? shippingAddress.email
+          : "";
+      const quote = await quoteCoupon({
+        code: rawCoupon,
+        email,
+        subtotalCents,
+        userId: data.userId,
+      });
+      discountCents = quote.discountCents;
+      appliedCouponCode = quote.code;
+      appliedCouponId = quote.couponId;
+    }
+
+    const discountedSubtotal = Math.max(0, subtotalCents - discountCents);
+    const shippingCents = calcShippingCents(discountedSubtotal);
+    const totalCents = discountedSubtotal + shippingCents;
 
     const [order] = await tx
       .insert(orders)
@@ -407,6 +440,8 @@ export async function createOrder(data: {
         status: "pending",
         subtotalCents,
         shippingCents,
+        discountCents,
+        couponCode: appliedCouponCode,
         totalCents,
         shippingAddress,
       })
@@ -440,6 +475,25 @@ export async function createOrder(data: {
       }
     }
 
-    return order.id;
+    return {
+      id: order.id,
+      couponId: appliedCouponId,
+      discountCents,
+      email:
+        typeof shippingAddress?.email === "string"
+          ? shippingAddress.email
+          : "",
+    };
   });
+
+  if (created.couponId && created.discountCents > 0 && created.email) {
+    await recordCouponRedemption({
+      couponId: created.couponId,
+      orderId: created.id,
+      email: created.email,
+      discountCents: created.discountCents,
+    });
+  }
+
+  return created.id;
 }

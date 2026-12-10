@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -7,26 +6,22 @@ import Footer from "@/components/Footer";
 import Reveal from "@/components/Reveal";
 import { collections, getProductsByCollection } from "@/lib/products";
 
-export const metadata: Metadata = {
-  title: "Our Collections",
-  description:
-    "Explore Semzi collections — Hydrating Glycerin Bars, Botanical Edits, Radiance Cream Soap, and Hair Rituals.",
-};
-
 export default function CollectionsPage() {
   return (
     <>
       <Navbar />
       <main className="min-h-screen bg-background pt-20">
-        <section className="relative overflow-hidden border-b border-border/40 py-20 lg:py-28">
+        <section
+          data-scroll-skip
+          className="relative overflow-hidden border-b border-border/40 py-20 lg:py-28"
+        >
           <Image
             src="/images/soap-collection.jpg"
-            alt=""
+            alt="Semzi handmade soap collections arranged on a warm studio surface"
             fill
             priority
             sizes="100vw"
             className="object-cover object-center"
-            aria-hidden
           />
           <div className="absolute inset-0 bg-background/78" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(201,163,107,0.18),transparent_60%)]" />

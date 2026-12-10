@@ -83,6 +83,12 @@ export default function CheckoutPage() {
   const [step, setStep] = useState<Step>("information");
   const [form, setForm] = useState<CheckoutForm>(initialForm);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("cod");
+  const [couponCode, setCouponCode] = useState("");
+  const [couponDiscountCents, setCouponDiscountCents] = useState(0);
+  const [couponAppliedCode, setCouponAppliedCode] = useState<string | null>(
+    null
+  );
+  const [couponBusy, setCouponBusy] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const {
@@ -98,7 +104,57 @@ export default function CheckoutPage() {
   const router = useRouter();
 
   const currentIdx = steps.findIndex((s) => s.key === step);
-  const grandTotal = payableCents + shippingCents;
+  const discountedPayable = Math.max(0, payableCents - couponDiscountCents);
+  const grandTotal = discountedPayable + shippingCents;
+
+  async function applyCoupon() {
+    if (!couponCode.trim()) {
+      toast.error("Coupon required", "Enter a code like SEMZI10.");
+      return;
+    }
+    if (!form.email.trim()) {
+      toast.error("Email required", "Enter your email in Information first.");
+      setStep("information");
+      return;
+    }
+    setCouponBusy(true);
+    try {
+      const res = await fetch("/api/coupons/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: couponCode.trim(),
+          email: form.email.trim(),
+          subtotalCents: payableCents,
+        }),
+      });
+      const data = (await res.json()) as {
+        success?: boolean;
+        code?: string;
+        discountCents?: number;
+        error?: string;
+      };
+      if (!res.ok || !data.success || !data.discountCents || !data.code) {
+        throw new Error(data.error || "Invalid coupon");
+      }
+      setCouponDiscountCents(data.discountCents);
+      setCouponAppliedCode(data.code);
+      setCouponCode(data.code);
+      toast.success(
+        "Coupon applied",
+        `${data.code} saves ${formatPkr(data.discountCents)}.`
+      );
+    } catch (err) {
+      setCouponDiscountCents(0);
+      setCouponAppliedCode(null);
+      toast.error(
+        "Coupon failed",
+        err instanceof Error ? err.message : "Could not apply coupon."
+      );
+    } finally {
+      setCouponBusy(false);
+    }
+  }
 
   function setField<K extends keyof CheckoutForm>(key: K, value: CheckoutForm[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -193,6 +249,7 @@ export default function CheckoutPage() {
             postalCode: form.zip.trim() || "",
             paymentMethod,
           },
+          couponCode: couponAppliedCode || couponCode.trim() || undefined,
           items: items.map((item) => ({
             variantId: item.variantId,
             productId: item.productId,
@@ -548,6 +605,42 @@ export default function CheckoutPage() {
                         onChange={setPaymentMethod}
                       />
 
+                      <div className="space-y-2">
+                        <FormField id="coupon-code" label="Coupon code (optional)">
+                          <div className="flex gap-2">
+                            <input
+                              id="coupon-code"
+                              type="text"
+                              name="coupon"
+                              autoComplete="off"
+                              value={couponCode}
+                              onChange={(e) => {
+                                setCouponCode(e.target.value.toUpperCase());
+                                if (couponAppliedCode) {
+                                  setCouponAppliedCode(null);
+                                  setCouponDiscountCents(0);
+                                }
+                              }}
+                              placeholder="SEMZI10"
+                              className={inputClass()}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => void applyCoupon()}
+                              disabled={couponBusy}
+                              className="min-h-11 shrink-0 rounded-lg border border-border px-4 text-sm font-bold uppercase tracking-wider text-foreground transition-colors hover:border-accent hover:text-accent-strong disabled:opacity-60"
+                            >
+                              {couponBusy ? "…" : "Apply"}
+                            </button>
+                          </div>
+                        </FormField>
+                        {couponAppliedCode && couponDiscountCents > 0 && (
+                          <p className="font-mono text-xs text-success">
+                            {couponAppliedCode} −{formatPkr(couponDiscountCents)}
+                          </p>
+                        )}
+                      </div>
+
                       <div className="flex gap-2 rounded-xl border border-accent/25 bg-accent-subtle/30 px-4 py-3 text-sm text-foreground">
                         <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent-strong" />
                         <p>{paymentConfirmCopy(paymentMethod)}</p>
@@ -659,6 +752,14 @@ export default function CheckoutPage() {
                         <span>Bundle savings</span>
                         <span className="font-mono">
                           −{formatPkr(bundleDiscountCents)}
+                        </span>
+                      </div>
+                    )}
+                    {couponDiscountCents > 0 && couponAppliedCode && (
+                      <div className="flex justify-between text-success">
+                        <span>Coupon ({couponAppliedCode})</span>
+                        <span className="font-mono">
+                          −{formatPkr(couponDiscountCents)}
                         </span>
                       </div>
                     )}

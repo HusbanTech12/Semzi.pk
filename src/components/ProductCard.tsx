@@ -95,7 +95,9 @@ export default function ProductCard({
         <div className="relative aspect-4/5 overflow-hidden bg-surface-muted">
           <Image
             src={product.images[imgIndex] ?? product.images[0]}
-            alt={product.name}
+            alt={`${product.name} — Semzi ${product.category.toLowerCase()}${
+              weightLabel ? `, ${weightLabel}` : ""
+            }`}
             fill
             className="object-cover transition-all duration-700 ease-out will-change-transform group-hover:scale-108 group-hover:brightness-[1.03]"
             sizes="(max-width: 1024px) 50vw, 33vw"

@@ -87,13 +87,28 @@
     }
   }
   *:focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-accent-strong;
   }
   input,
   textarea,
   select,
-  button {
-    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  button,
+  a {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-strong;
+  }
+  /* Prefer accent-strong on cream for readable gold links/labels */
+  .text-on-cream-accent {
+    color: var(--color-accent-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   button,
   [type="button"],

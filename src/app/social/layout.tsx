@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Follow Semzi",
   description:
-    "Find Semzi on Instagram, Facebook, and WhatsApp — behind-the-scenes soap-making, new drops, and ingredient stories.",
-};
+    "Find Semzi on Instagram, Facebook, and WhatsApp — soap-making, new drops, and ingredient stories.",
+  path: "/social",
+});
 
-export default function SocialLayout({ children }: { children: React.ReactNode }) {
+export default function SocialLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return <>{children}</>;
 }

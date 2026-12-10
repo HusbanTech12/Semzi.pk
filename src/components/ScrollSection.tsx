@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 export type SectionScrollIntensity = "subtle" | "normal" | "strong";
 
 const INTENSITY_Y: Record<SectionScrollIntensity, number> = {
-  subtle: 36,
-  normal: 64,
-  strong: 88,
+  subtle: 24,
+  normal: 36,
+  strong: 48,
 };
 
 type Props = {
@@ -21,8 +21,8 @@ type Props = {
 };
 
 /**
- * Section wrapper animated with GSAP ScrollTrigger (scrubbed enter → settle → soft drift).
- * Works with Lenis via SmoothScrollProvider’s ScrollTrigger.update bridge.
+ * Section enter animation — play once (no opacity scrub).
+ * Scrubbed opacity was washing out content while scrolling up/down.
  */
 export default function ScrollSection({
   children,
@@ -42,36 +42,29 @@ export default function ScrollSection({
       const el = ref.current;
       if (!el) return;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: el,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.65,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      tl.fromTo(
+      const tween = gsap.fromTo(
         el,
-        { opacity: 0, y: rise, scale: 0.965, transformOrigin: "center top" },
+        { opacity: 0, y: rise },
         {
           opacity: 1,
           y: 0,
-          scale: 1,
-          ease: "none",
-          duration: 0.35,
+          duration: 0.7,
+          ease: "power2.out",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none",
+            once: true,
+            invalidateOnRefresh: true,
+          },
         }
-      ).to(el, {
-        y: -rise * 0.22,
-        scale: 0.992,
-        ease: "none",
-        duration: 0.35,
-      });
+      );
 
       return () => {
-        tl.scrollTrigger?.kill();
-        tl.kill();
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(el, { clearProps: "opacity,transform" });
       };
     },
     { dependencies: [intensity, disabled, rise], revertOnUpdate: true }
@@ -80,7 +73,7 @@ export default function ScrollSection({
   return (
     <div
       ref={ref}
-      className={cn("will-change-transform", className)}
+      className={cn(className)}
       data-scroll-section
       data-intensity={intensity}
     >

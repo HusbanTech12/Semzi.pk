@@ -1,6 +1,3 @@
-"use client";
-
-import { use } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -8,18 +5,22 @@ import Navbar from "@/components/Header";
 import Footer from "@/components/Footer";
 import CollectionBanner from "@/components/CollectionBanner";
 import ProductCard from "@/components/ProductCard";
+import JsonLd from "@/components/JsonLd";
+import FaqAccordion from "@/components/FaqAccordion";
 import {
   getCollectionBySlug,
   getProductsByCollection,
   collections,
 } from "@/lib/products";
+import { getCollectionSeo } from "@/lib/collection-seo";
+import { collectionJsonLd } from "@/lib/seo";
 
-export default function CollectionDetailPage({
-  params,
-}: {
+type Props = {
   params: Promise<{ slug: string }>;
-}) {
-  const { slug } = use(params);
+};
+
+export default async function CollectionDetailPage({ params }: Props) {
+  const { slug } = await params;
   const collection = getCollectionBySlug(slug);
 
   if (!collection) {
@@ -28,9 +29,25 @@ export default function CollectionDetailPage({
 
   const collectionProducts = getProductsByCollection(slug);
   const otherCollections = collections.filter((c) => c.slug !== slug);
+  const seo = getCollectionSeo(slug);
+  const intro = seo?.intro ?? collection.description;
+  const buyingGuide = seo?.buyingGuide;
+  const faqs = (seo?.faqs ?? []).map((item, index) => ({
+    id: `${slug}-faq-${index + 1}`,
+    q: item.q,
+    a: item.a,
+  }));
 
   return (
     <>
+      <JsonLd
+        data={collectionJsonLd({
+          name: collection.name,
+          slug: collection.slug,
+          description: intro,
+          heroImageUrl: collection.heroImageUrl,
+        })}
+      />
       <Navbar />
       <main className="pt-20">
         <CollectionBanner
@@ -55,10 +72,24 @@ export default function CollectionDetailPage({
             <h2 className="font-serif text-3xl text-foreground md:text-4xl">
               {collection.tagline}
             </h2>
-            <p className="mx-auto max-w-2xl text-foreground-muted">
-              {collection.description}
+            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-foreground-muted md:text-base">
+              {intro}
             </p>
           </div>
+
+          {buyingGuide && (
+            <section
+              data-scroll-reveal
+              className="mx-auto mb-14 max-w-3xl rounded-2xl border border-border bg-surface px-6 py-6 text-left"
+            >
+              <h3 className="font-serif text-xl text-foreground">
+                How to choose
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-foreground-muted">
+                {buyingGuide}
+              </p>
+            </section>
+          )}
 
           {collectionProducts.length === 0 ? (
             <div data-scroll-reveal className="py-24 text-center">
@@ -80,6 +111,15 @@ export default function CollectionDetailPage({
                 />
               ))}
             </div>
+          )}
+
+          {faqs.length > 0 && (
+            <section data-scroll-reveal className="mx-auto mt-20 max-w-3xl">
+              <h3 className="mb-6 text-center font-serif text-2xl text-foreground">
+                Collection FAQ
+              </h3>
+              <FaqAccordion items={faqs} />
+            </section>
           )}
 
           {otherCollections.length > 0 && (

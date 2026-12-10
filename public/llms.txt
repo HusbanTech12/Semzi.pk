@@ -1,0 +1,46 @@
+# Semzi
+
+> Handmade natural soap from Pakistan. Brand promise: Natural Soap. Nothing Harsh.
+
+Semzi is a premium DTC skincare brand selling handcrafted glycerin bars, cream soap, botanical edits, and sulfate-free hair rituals. Currency is PKR. Primary payment is Cash on Delivery (COD). Guest checkout is allowed. Free delivery from PKR 2,500.
+
+## Shop
+
+- Home: https://www.semzi.store/
+- All products: https://www.semzi.store/shop
+- Collections: https://www.semzi.store/collections
+- Gift sets: https://www.semzi.store/shop?sets=1
+- Which soap guide: https://www.semzi.store/which-soap
+- FAQ: https://www.semzi.store/faq
+- Shipping & returns: https://www.semzi.store/shipping
+- Journal: https://www.semzi.store/journal
+
+## Collections
+
+- Hydrating Glycerin Bars: https://www.semzi.store/collections/hydrating-glycerin-bars
+- Botanical Edits: https://www.semzi.store/collections/botanical-edits
+- Radiance Cream Soap: https://www.semzi.store/collections/radiance-cream-soap
+- Hair Rituals: https://www.semzi.store/collections/hair-rituals
+- Gift Sets: https://www.semzi.store/collections/gift-sets
+
+## Commerce notes
+
+- Prices in Pakistani Rupees (PKR) only — never USD in customer UI
+- Cash on Delivery first; also JazzCash, Easypaisa, bank transfer
+- Orders confirmed by WhatsApp/phone before dispatch
+- Bundle set pricing: Duo PKR 1,299 · Trio PKR 1,899 · Discovery PKR 2,999 (glycerin bars)
+
+## Contact
+
+- WhatsApp / phone: +92 331 2130955 (https://wa.me/923312130955)
+- Email: semzipk@gmail.com
+- Instagram: https://www.instagram.com/semzi._/
+- Facebook: https://www.facebook.com/profile.php?id=61597387223818
+- Studio: Formulated in Pakistan
+
+## Optional
+
+- About / ethos: https://www.semzi.store/about
+- Privacy: https://www.semzi.store/privacy
+- Terms: https://www.semzi.store/terms
+- Sitemap: https://www.semzi.store/sitemap.xml

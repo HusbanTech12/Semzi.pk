@@ -1,33 +1,36 @@
 import { SignUp } from "@clerk/nextjs";
 import Link from "next/link";
-import SemziLogo from "@/components/SemziLogo";
+import AuthBrandLayout from "@/components/AuthBrandLayout";
+import { semziClerkAppearance } from "@/lib/clerk-appearance";
 
 export default function SignUpPage() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-6">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <Link href="/" className="inline-flex justify-center">
-            <SemziLogo className="mx-auto h-12 sm:h-14" priority />
-          </Link>
-        </div>
-        <SignUp
-          routing="hash"
-          signInUrl="/sign-in"
-          fallbackRedirectUrl="/"
-          appearance={{
-            elements: {
-              headerTitle: "hidden",
-            },
-          }}
-        />
-        <p className="text-center text-sm text-foreground-muted">
-          Already have an account?{" "}
-          <Link href="/sign-in" className="text-accent hover:text-accent-strong font-medium transition-colors">
-            Sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthBrandLayout
+      eyebrow="Create account"
+      title="Join Semzi"
+      subtitle="Save your details for faster COD checkout. Accounts are optional."
+    >
+      <SignUp
+        routing="hash"
+        signInUrl="/sign-in"
+        fallbackRedirectUrl="/"
+        appearance={{
+          variables: { ...semziClerkAppearance.variables },
+          elements: {
+            ...semziClerkAppearance.elements,
+            headerTitle: "hidden",
+          },
+        }}
+      />
+      <p className="text-center text-sm text-foreground-muted lg:text-left">
+        Already have an account?{" "}
+        <Link
+          href="/sign-in"
+          className="font-medium text-accent-strong transition-colors hover:text-accent"
+        >
+          Sign in
+        </Link>
+      </p>
+    </AuthBrandLayout>
   );
 }

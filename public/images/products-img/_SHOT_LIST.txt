@@ -1,0 +1,18 @@
+Semzi product photo library — Phase 7
+=====================================
+
+For each SKU, capture and upload 6–7 WebP/AVIF shots:
+
+  01-packshot.webp
+  02-ingredients.webp
+  03-lather.webp
+  04-lifestyle.webp
+  05-hand-size.webp
+  06-gift.webp
+  07-inci.webp
+
+Folder pattern:
+  public/images/products-img/<sku-slug>/
+
+See docs/PHASE7_CONTENT_GROWTH.md for Google Business Profile,
+Merchant Center feed, video list, and review workflow.

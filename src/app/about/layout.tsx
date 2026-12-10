@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Our Story & Ethos",
   description:
-    "Soap-making is an ancient craft. Semzi exists to bring that soul back — handcrafted in small batches, pH-balanced to work with your skin, and formulated with 100% honest transparency.",
-};
+    "Semzi handcrafts natural soap in Pakistan — small batches, honest INCI lists, and skin-friendly formulas. Natural Soap. Nothing Harsh.",
+  path: "/about",
+});
 
 export default function AboutLayout({
   children,
