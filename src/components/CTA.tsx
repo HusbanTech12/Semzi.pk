@@ -11,7 +11,7 @@ export default function CTA() {
   const [submitting, setSubmitting] = useState(false);
 
   return (
-    <section className="bg-surface-muted py-20 lg:py-28">
+    <section id="join-journal" className="scroll-mt-28 bg-surface-muted py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-2xl bg-foreground px-8 py-16 text-background lg:px-20 lg:py-20">
           <motion.div

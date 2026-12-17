@@ -222,7 +222,7 @@ export default function Hero() {
                 transition={{ ...(fadeLeft.transition ?? {}), delay: 0.08 }}
                 className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-subtle"
               >
-                Handmade · Honest
+                Handmade in Pakistan
               </motion.p>
 
               <motion.h1

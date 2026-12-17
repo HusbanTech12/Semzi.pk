@@ -1,8 +1,36 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Star, Quote } from "lucide-react";
 import { getPublishedReviews } from "@/lib/reviews";
-import { contactInfo } from "@/lib/contact";
+import { contactInfo, contactLinks } from "@/lib/contact";
 import SocialGlyph from "@/components/SocialGlyph";
+
+const UGC_STILLS = [
+  {
+    src: "/images/products-img/beach-soap1.png",
+    alt: "Beach Soap packshot",
+  },
+  {
+    src: "/images/products-img/coral-soap1.png",
+    alt: "Coral Soap packshot",
+  },
+  {
+    src: "/images/products-img/cloud-soap1.png",
+    alt: "Cloud Soap packshot",
+  },
+  {
+    src: "/images/products-img/goat-milk/goat-milk-soap-2.jpg",
+    alt: "Goat Milk soap lifestyle",
+  },
+  {
+    src: "/images/soap-packaging.jpg",
+    alt: "Semzi packaging",
+  },
+  {
+    src: "/images/Our-Story-img.jpeg",
+    alt: "Handmade soap pouring",
+  },
+] as const;
 
 export default async function Testimonials() {
   const reviews = await getPublishedReviews(6);
@@ -18,7 +46,7 @@ export default async function Testimonials() {
           <h2 className="font-serif text-3xl font-bold text-heading-gradient md:text-4xl">
             {reviews.length
               ? "Verified notes from customers"
-              : "Share your Semzi ritual"}
+              : "Loved by skin like yours"}
           </h2>
           <p className="mx-auto max-w-md text-sm font-medium leading-relaxed text-foreground-muted">
             {reviews.length
@@ -40,7 +68,10 @@ export default async function Testimonials() {
                   strokeWidth={1}
                   aria-hidden
                 />
-                <div className="flex gap-0.5" aria-label={`${review.rating} out of 5 stars`}>
+                <div
+                  className="flex gap-0.5"
+                  aria-label={`${review.rating} out of 5 stars`}
+                >
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Star
                       key={i}
@@ -96,6 +127,31 @@ export default async function Testimonials() {
             </Link>
           </div>
         )}
+
+        <div className="mt-14">
+          <p className="mb-5 text-center font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent-strong">
+            Customer photos &amp; studio stills
+          </p>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+            {UGC_STILLS.map((still) => (
+              <a
+                key={still.src}
+                href={contactLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative aspect-square overflow-hidden rounded-lg border border-border/50 bg-surface"
+              >
+                <Image
+                  src={still.src}
+                  alt={still.alt}
+                  fill
+                  sizes="(max-width: 640px) 33vw, 16vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -56,6 +56,16 @@ export default function ShopByCategory() {
                       <div className="absolute bottom-4 left-4 right-4">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-subtle">
                           {count} {count === 1 ? "Product" : "Products"}
+                          {collection.skinType ? (
+                            <>
+                              <span className="mx-1.5 text-white/40" aria-hidden>
+                                ·
+                              </span>
+                              <span className="normal-case tracking-[0.08em] text-white/85">
+                                {collection.skinType}
+                              </span>
+                            </>
+                          ) : null}
                         </p>
                         <h3 className="mt-1 font-serif text-xl font-bold text-white">
                           {collection.name}

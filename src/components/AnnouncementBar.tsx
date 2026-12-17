@@ -25,27 +25,28 @@ export default function AnnouncementBar() {
   const [index, setIndex] = useState(0);
 
   const messages = useMemo<AnnounceMessage[]>(() => {
-    const base: AnnounceMessage[] = [
-      {
-        id: "delivery",
-        href: "/shop",
-        text: `Free delivery over ${formatFreeShippingThreshold()}`,
-      },
-      {
-        id: "cod",
-        href: "/shipping",
-        text: "Cash on Delivery — pay when your order arrives",
-      },
-    ];
+    const deliveryCod: AnnounceMessage = {
+      id: "delivery-cod",
+      href: "/shipping",
+      text: `Free delivery over ${formatFreeShippingThreshold()}  ·  Cash on delivery nationwide`,
+    };
+    const firstOrder: AnnounceMessage = {
+      id: "first-order",
+      href: "/#join-journal",
+      text: "10% off your first order — join the Journal",
+    };
     const campaign = getActiveCampaign();
     if (campaign) {
-      base.unshift({
-        id: `campaign-${campaign.id}`,
-        href: campaign.announcementHref,
-        text: campaign.announcement,
-      });
+      return [
+        {
+          id: `campaign-${campaign.id}`,
+          href: campaign.announcementHref,
+          text: campaign.announcement,
+        },
+        deliveryCod,
+      ];
     }
-    return base.slice(0, 2);
+    return [deliveryCod, firstOrder];
   }, []);
 
   const hidden =

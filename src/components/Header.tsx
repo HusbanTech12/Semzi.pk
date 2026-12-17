@@ -80,7 +80,6 @@ export default function Navbar() {
   }, [mobileOpen]);
 
   const transparent = isHome && !scrolled;
-  const frosted = scrolled;
 
   return (
     <>
@@ -89,9 +88,7 @@ export default function Navbar() {
         className={`fixed top-[var(--announcement-offset,0px)] right-0 left-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter,top] duration-300 ${
           transparent
             ? "border-b border-transparent bg-transparent"
-            : frosted
-              ? "border-b border-border/70 bg-background/70 shadow-[0_10px_40px_-20px_rgba(28,22,18,0.45)] backdrop-blur-xl"
-              : "border-b border-transparent bg-transparent"
+            : "border-b border-border/70 bg-background/70 shadow-[0_10px_40px_-20px_rgba(28,22,18,0.45)] backdrop-blur-xl"
         }`}
       >
         <div className="flex h-20 w-full items-center justify-between pl-5 pr-5 sm:pl-6 sm:pr-6 lg:pl-8 lg:pr-8">

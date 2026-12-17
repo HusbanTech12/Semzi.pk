@@ -10,19 +10,23 @@ const TIERS = [
   {
     name: "Duo",
     price: "PKR 1,299",
-    note: "Two bars",
+    compareAt: "PKR 1,398",
+    note: "Any 2 bars",
     href: "/product/glycerin-duo",
   },
   {
     name: "Trio",
     price: "PKR 1,899",
-    note: "Three bars",
+    compareAt: "PKR 2,097",
+    note: "Any 3 bars",
     href: "/product/glycerin-trio",
+    featured: true,
   },
   {
     name: "Discovery",
     price: "PKR 2,999",
-    note: "Full set",
+    compareAt: "PKR 3,495",
+    note: "5 bars in gift box",
     href: "/product/discovery-set",
   },
 ] as const;
@@ -51,23 +55,29 @@ export default function BundleOfferBanner() {
               <div className="space-y-6">
                 <div className="space-y-3">
                   <span className="text-[11px] font-bold uppercase tracking-[0.25em] text-accent-strong">
-                    Build your set
+                    Limited offer
                   </span>
                   <h2 className="font-serif text-3xl font-bold text-heading-gradient md:text-4xl">
-                    Duo, Trio &amp; Discovery
+                    Build your set. Save up to 14%.
                   </h2>
                   <p className="mx-auto max-w-md text-sm font-medium leading-relaxed text-foreground-muted lg:mx-0">
-                    Mix bars for bath, body, and gifting. Start with bestsellers,
-                    then build the ritual that fits your skin.
+                    Any 3 bars for{" "}
+                    <span className="font-mono font-bold text-foreground">
+                      PKR 1,899
+                    </span>{" "}
+                    <span className="font-mono text-foreground-muted line-through">
+                      PKR 2,097
+                    </span>
+                    . Mix glycerin bars for bath, body, and gifting.
                   </p>
                 </div>
 
                 <div className="flex justify-center lg:justify-start">
                   <Link
                     href="/shop?sets=1"
-                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-background transition-colors hover:bg-accent-strong"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-background transition-colors hover:bg-accent-strong"
                   >
-                    Shop Gift Sets
+                    Shop Bundles
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -85,13 +95,20 @@ export default function BundleOfferBanner() {
                   <motion.div key={tier.name} {...cardHover}>
                     <Link
                       href={tier.href}
-                      className="block rounded-xl border border-border/60 bg-surface/80 px-4 py-4 text-center backdrop-blur-sm transition-colors hover:border-accent/40"
+                      className={`block rounded-xl border px-4 py-4 text-center backdrop-blur-sm transition-colors ${
+                        "featured" in tier && tier.featured
+                          ? "border-accent/50 bg-surface shadow-sm shadow-accent/10"
+                          : "border-border/60 bg-surface/80 hover:border-accent/40"
+                      }`}
                     >
                       <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
                         {tier.name}
                       </p>
-                      <p className="mt-2 font-mono text-lg font-bold text-foreground">
+                      <p className="mt-2 font-mono text-lg font-bold text-accent-strong">
                         {tier.price}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-foreground-muted line-through">
+                        {tier.compareAt}
                       </p>
                       <p className="mt-1 text-xs font-medium text-foreground-muted">
                         {tier.note}
@@ -101,8 +118,8 @@ export default function BundleOfferBanner() {
                 ))}
               </ScrollStagger>
               <p className="mt-4 text-center text-[11px] leading-relaxed text-foreground-muted lg:text-left">
-                Live set pricing on glycerin bars (Duo / Trio / Discovery). Final
-                cost sheet pending client confirm. Free delivery from PKR 2,500.
+                Honest set pricing on glycerin bars. Free delivery from PKR
+                2,500.
               </p>
             </div>
           </div>

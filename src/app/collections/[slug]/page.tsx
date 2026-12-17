@@ -49,7 +49,7 @@ export default async function CollectionDetailPage({ params }: Props) {
         })}
       />
       <Navbar />
-      <main className="pt-20">
+      <main className="pt-[calc(5rem+var(--announcement-offset,0px))]">
         <CollectionBanner
           name={collection.name}
           tagline={collection.tagline}

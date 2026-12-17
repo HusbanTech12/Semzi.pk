@@ -16,7 +16,7 @@ export interface Product {
   tagline?: string;
   collection?: string;
   skinConcern?: string[];
-  /** Bar / bottle net weight for cards (e.g. 100). */
+  /** Bar / bottle net weight for cards (e.g. 150). */
   weightGrams?: number;
   /** Optional verified rating — never invent. */
   rating?: { average: number; count: number };
@@ -38,6 +38,8 @@ export interface Collection {
   heroImageUrl: string;
   accent: string;
   productSlugs: string[];
+  /** Short skin / use tag for collection tiles (audit §3). */
+  skinType?: string;
 }
 
 export const products: Product[] = [
@@ -72,7 +74,7 @@ export const products: Product[] = [
     tagline: "Coastal calm for dry, sensitive skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["dry", "sensitive"],
-    weightGrams: 100,
+    weightGrams: 150,
     pairsWithSlugs: ["clarity", "nourish-goat-milk-aloe", "coral-soap"],
     inStock: true,
   },
@@ -151,7 +153,7 @@ export const products: Product[] = [
     tagline: "Marine-fresh cleanse for oily skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["oily", "acne-prone"],
-    weightGrams: 100,
+    weightGrams: 150,
     pairsWithSlugs: ["balance", "cloud-soap", "radiance"],
     inStock: true,
   },
@@ -227,7 +229,7 @@ export const products: Product[] = [
     tagline: "Soft reef-blush cleanse for sensitive skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["sensitive", "dry"],
-    weightGrams: 100,
+    weightGrams: 150,
     pairsWithSlugs: ["nourish-goat-milk-aloe", "beach-soap", "restore"],
     inStock: true,
   },
@@ -304,7 +306,7 @@ export const products: Product[] = [
     tagline: "Airy daily cleanse for normal to oily skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["normal", "oily"],
-    weightGrams: 100,
+    weightGrams: 150,
     pairsWithSlugs: ["balance", "sea-voyage-soap", "radiance"],
     inStock: true,
   },
@@ -338,7 +340,7 @@ export const products: Product[] = [
     tagline: "Petal-soft cleanse for normal to dry skin.",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["normal", "dry"],
-    weightGrams: 100,
+    weightGrams: 150,
     pairsWithSlugs: ["restore", "nourish-goat-milk-aloe", "beach-soap"],
     inStock: true,
   },
@@ -413,7 +415,7 @@ export const products: Product[] = [
     tagline: "Goat milk + aloe for dry, delicate skin.",
     collection: "Botanical Edits",
     skinConcern: ["dry", "sensitive"],
-    weightGrams: 100,
+    weightGrams: 110,
     pairsWithSlugs: ["coral-soap", "restore", "beach-soap"],
     inStock: true,
   },
@@ -437,7 +439,7 @@ export const products: Product[] = [
     tagline: "Two bars. One set price — PKR 1,299.",
     collection: "Gift Sets",
     skinConcern: ["dry", "sensitive"],
-    weightGrams: 200,
+    weightGrams: 300,
     bundleIncludes: ["beach-soap", "coral-soap"],
     pairsWithSlugs: ["clarity", "nourish-goat-milk-aloe"],
     inStock: true,
@@ -462,7 +464,7 @@ export const products: Product[] = [
     tagline: "Three bars. Set price — PKR 1,899.",
     collection: "Gift Sets",
     skinConcern: ["dry", "normal", "sensitive"],
-    weightGrams: 300,
+    weightGrams: 450,
     bundleIncludes: ["beach-soap", "coral-soap", "cloud-soap"],
     pairsWithSlugs: ["restore", "radiance"],
     inStock: true,
@@ -487,7 +489,7 @@ export const products: Product[] = [
     tagline: "Five bars. Full edit — PKR 2,999.",
     collection: "Gift Sets",
     skinConcern: ["dry", "normal", "oily", "sensitive"],
-    weightGrams: 500,
+    weightGrams: 750,
     bundleIncludes: [
       "beach-soap",
       "coral-soap",
@@ -509,6 +511,7 @@ export const collections: Collection[] = [
       "A collection of hand-poured glycerin bars, crafted for a cream-like lather that cleanses without stripping.",
     heroImageUrl: "/images/products-img/hydrating-glycerin-hero.png",
     accent: "#2E8D9E",
+    skinType: "Dry & sensitive skin",
     productSlugs: [
       "coral-soap",
       "beach-soap",
@@ -525,6 +528,7 @@ export const collections: Collection[] = [
       "A focused edit of botanical soaps, crafted with nature's most nourishing ingredients — gentle, calming, and ideal for sensitive or delicate skin.",
     heroImageUrl: "/images/products-img/goat-milk/botanical-edits-hero.jpg",
     accent: "#8E6A38",
+    skinType: "Sensitive skin",
     productSlugs: ["nourish-goat-milk-aloe"],
   },
   {
@@ -535,6 +539,7 @@ export const collections: Collection[] = [
       "A brightening cream soap ritual — Cleanse. Brighten. Glow. — with niacinamide and botanical extracts for a luminous, comforted finish.",
     heroImageUrl: "/images/products-img/radiance-cream-hero.png",
     accent: "#C9A36B",
+    skinType: "Dull & uneven tone",
     productSlugs: ["radiance"],
   },
   {
@@ -545,6 +550,7 @@ export const collections: Collection[] = [
       "Wash-off hair rituals shaped with the same care as every Semzi bar — formulated with natural botanicals for every scalp type.",
     heroImageUrl: "/images/products-img/shampoo/hair-rituals-hero.jpg",
     accent: "#5C5146",
+    skinType: "Scalp & hair",
     productSlugs: ["clarity", "balance", "restore"],
   },
   {
@@ -555,6 +561,7 @@ export const collections: Collection[] = [
       "Ready-to-gift glycerin sets with Duo, Trio, and Discovery pricing — mix coastal bars for bath, body, and sharing.",
     heroImageUrl: "/images/products-img/hydrating-glycerin-hero.png",
     accent: "#C79A56",
+    skinType: "Gifting",
     productSlugs: ["glycerin-duo", "glycerin-trio", "discovery-set"],
   },
 ];

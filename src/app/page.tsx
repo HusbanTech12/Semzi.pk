@@ -11,6 +11,7 @@ import SeasonalCampaignBanner from "@/components/SeasonalCampaignBanner";
 import BrandStory from "@/components/BrandStory";
 import Testimonials from "@/components/Testimonials";
 import CTA from "@/components/CTA";
+import InstagramFeed from "@/components/InstagramFeed";
 import Features from "@/components/Features";
 import Footer from "@/components/Footer";
 
@@ -55,6 +56,10 @@ export default function Home() {
 
         <ScrollSection intensity="normal">
           <CTA />
+        </ScrollSection>
+
+        <ScrollSection intensity="subtle">
+          <InstagramFeed />
         </ScrollSection>
 
         <ScrollSection intensity="subtle">

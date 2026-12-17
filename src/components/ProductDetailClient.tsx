@@ -4,12 +4,10 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import {
   Minus,
   Plus,
   ShoppingBag,
-  ChevronLeft,
   ChevronDown,
   Check,
   MessageCircle,
@@ -141,14 +139,6 @@ export default function ProductDetailClient({
       <Navbar />
       <main className="pt-20">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 py-8">
-          <Link
-            href="/shop"
-            className="inline-flex items-center gap-1 text-sm text-foreground-muted hover:text-accent transition-colors mb-6"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back to Shop
-          </Link>
-
           <div
             data-scroll-reveal
             className="grid lg:grid-cols-2 gap-12 lg:gap-16"

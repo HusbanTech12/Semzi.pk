@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CollectionLoading() {
   return (
-    <div className="pt-20">
+    <div className="pt-[calc(5rem+var(--announcement-offset,0px))]">
       <div className="h-[50vh] min-h-[400px] bg-surface-muted" />
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-16">
         <div className="text-center mb-12 space-y-4">
