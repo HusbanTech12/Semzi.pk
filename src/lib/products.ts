@@ -23,8 +23,8 @@ export interface Product {
   /** Complementary product slugs for PDP “Pairs well with”. */
   pairsWithSlugs?: string[];
   /**
-   * Gift-set composition: ATC expands to these slugs instead of this SKU.
-   * Enables Duo / Trio / Discovery without separate DB variants.
+   * Gift-set size + default bar mix. Shoppers pick this many glycerin bars
+   * on the PDP; ATC adds the chosen bars so Duo / Trio / Discovery pricing applies.
    */
   bundleIncludes?: string[];
   inStock: boolean;
@@ -71,7 +71,7 @@ export const products: Product[] = [
       "/images/products-img/beach-soap2.png",
     ],
     badge: "Bestseller",
-    tagline: "Coastal calm for dry, sensitive skin.",
+    tagline: "Carry the Beach Home",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["dry", "sensitive"],
     weightGrams: 150,
@@ -150,7 +150,7 @@ export const products: Product[] = [
       "/images/products-img/sea-voyage-soap2.png",
     ],
     badge: "Bestseller",
-    tagline: "Marine-fresh cleanse for oily skin.",
+    tagline: "Every Bar Tells a Voyage",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["oily", "acne-prone"],
     weightGrams: 150,
@@ -226,7 +226,7 @@ export const products: Product[] = [
       "/images/products-img/coral-soap1.png",
       "/images/products-img/coral-soap2.png",
     ],
-    tagline: "Soft reef-blush cleanse for sensitive skin.",
+    tagline: "Where the Ocean Blushes",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["sensitive", "dry"],
     weightGrams: 150,
@@ -303,7 +303,7 @@ export const products: Product[] = [
       "/images/products-img/cloud-soap2.png",
     ],
     badge: "New",
-    tagline: "Airy daily cleanse for normal to oily skin.",
+    tagline: "Above Everything. On Your Skin",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["normal", "oily"],
     weightGrams: 150,
@@ -337,7 +337,7 @@ export const products: Product[] = [
       "/images/products-img/flora soap2.png",
     ],
     badge: "Sale",
-    tagline: "Petal-soft cleanse for normal to dry skin.",
+    tagline: "From Petals to Your Palm",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["normal", "dry"],
     weightGrams: 150,
@@ -347,7 +347,7 @@ export const products: Product[] = [
   {
     id: 9,
     slug: "radiance",
-    name: "Brightening Cream Soap",
+    name: "Radiance Cream Soap",
     category: "Cream Soap",
     description:
       "This handcrafted brightening cream soap gently cleanses while helping to improve the appearance of dullness and uneven skin tone. Enriched with a carefully balanced blend of skin-conditioning ingredients, it supports a smoother, softer-looking complexion and enhances natural radiance. The rich, creamy lather leaves the skin feeling fresh, comfortable, and beautifully refined after every wash. pH 5.0.",
@@ -370,10 +370,7 @@ export const products: Product[] = [
       "Apply a small pea-size amount on damp face and massage gently for at least 30 seconds, then rinse with water.",
     caution:
       "For external use only. Avoid contact with eyes. Discontinue use if irritation occurs. Store in a cool, dry place.",
-    images: [
-      "/images/products-img/cloud-soap1.png",
-      "/images/products-img/cloud-soap2.png",
-    ],
+    images: ["/images/products-img/radiance-cream-hero.png"],
     badge: "New",
     tagline: "Creamy brightening cleanse for dull skin.",
     collection: "Radiance Cream Soap",
@@ -425,7 +422,7 @@ export const products: Product[] = [
     name: "Glycerin Bar Duo",
     category: "Gift Set",
     description:
-      "Two hydrating glycerin bars — Beach and Coral — paired for bath, travel, or gifting. Set pricing applies automatically when both bars are in your cart.",
+      "Choose any two hydrating glycerin bars for bath, travel, or gifting. Duo set pricing applies automatically when both bars are in your cart.",
     priceCents: 129900,
     compareAtPriceCents: 139800,
     ingredients: [],
@@ -450,7 +447,7 @@ export const products: Product[] = [
     name: "Glycerin Bar Trio",
     category: "Gift Set",
     description:
-      "Three coastal glycerin bars — Beach, Coral, and Cloud — for a fuller body ritual or a thoughtful gift. Trio set pricing applies in cart.",
+      "Choose any three coastal glycerin bars for a fuller body ritual or a thoughtful gift. Trio set pricing applies in cart.",
     priceCents: 189900,
     compareAtPriceCents: 209700,
     ingredients: [],
@@ -475,7 +472,7 @@ export const products: Product[] = [
     name: "Discovery Set",
     category: "Gift Set",
     description:
-      "Five hydrating glycerin bars — Beach, Coral, Cloud, Sea Voyage, and Flora — so you can explore the full coastal edit. Discovery set pricing applies in cart.",
+      "Choose any five hydrating glycerin bars to explore the coastal edit — mix scents or repeat a favourite. Discovery set pricing applies in cart.",
     priceCents: 299900,
     compareAtPriceCents: 349500,
     ingredients: [],
@@ -586,7 +583,45 @@ export function getCollectionProductCount(collectionSlug: string): number {
   return getProductsByCollection(collectionSlug).length;
 }
 
-/** Expand a gift-set product into its component catalog products. */
+export const GLYCERIN_COLLECTION = "Hydrating Glycerin Bars";
+
+export function giftSetBarCount(product: Product): number {
+  return product.bundleIncludes?.length ?? 0;
+}
+
+export function getGlycerinBars(catalog: Product[]): Product[] {
+  return catalog.filter(
+    (item) =>
+      item.collection === GLYCERIN_COLLECTION && !item.bundleIncludes?.length
+  );
+}
+
+export function defaultGiftSetCounts(product: Product): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const slug of product.bundleIncludes ?? []) {
+    counts[slug] = (counts[slug] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export function selectedGiftSetCount(counts: Record<string, number>): number {
+  return Object.values(counts).reduce((sum, qty) => sum + qty, 0);
+}
+
+/** Expand chosen gift-set bars, repeating a slug when quantity is above 1. */
+export function expandGiftSetSelection(
+  catalog: Product[],
+  counts: Record<string, number>
+): Product[] {
+  const selected: Product[] = [];
+  for (const bar of getGlycerinBars(catalog)) {
+    const qty = counts[bar.slug] ?? 0;
+    for (let i = 0; i < qty; i++) selected.push(bar);
+  }
+  return selected;
+}
+
+/** Expand a gift-set product into its default catalog bars. */
 export function expandBundleProducts(product: Product): Product[] {
   if (!product.bundleIncludes?.length) return [product];
   return product.bundleIncludes

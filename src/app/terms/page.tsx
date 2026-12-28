@@ -48,7 +48,7 @@ const sections = [
     id: "returns",
     title: "Returns & refunds",
     paragraphs: [
-      "Please read Shipping & Returns for the full policy. In short: contact us within 30 days of delivery if you are unsatisfied; products should be at least 75% unused. Damaged or incorrect items will be replaced or refunded after we verify the issue.",
+      "Please read Shipping & Returns for the full policy. In short: unopened products can be exchanged within 7 days of delivery. Return shipping is paid by the customer unless the item is damaged or incorrect.",
     ],
   },
   {

@@ -25,7 +25,15 @@ import {
   SHIPPING_CENTS,
   formatFreeShippingThreshold,
 } from "@/lib/commerce";
-import { expandBundleProducts, type Product } from "@/lib/products";
+import {
+  defaultGiftSetCounts,
+  expandGiftSetSelection,
+  getGlycerinBars,
+  giftSetBarCount,
+  selectedGiftSetCount,
+  type Product,
+} from "@/lib/products";
+import GiftSetBarPicker from "@/components/GiftSetBarPicker";
 import { formatWeightGrams, normalizeBadge } from "@/lib/product-display";
 import {
   productWhatsAppMessage,
@@ -61,9 +69,24 @@ export default function ProductDetailClient({
   const [shippingOpen, setShippingOpen] = useState(true);
   const [subscribeInterval, setSubscribeInterval] =
     useState<SubscribeIntervalId | null>(null);
+  const [giftSetCounts, setGiftSetCounts] = useState<Record<string, number>>(
+    () => defaultGiftSetCounts(product)
+  );
   const primaryCartRef = useRef<HTMLButtonElement>(null);
   const { addItem, addProducts } = useCart();
   const canSubscribe = supportsSubscribeSave(product.collection);
+  const setSize = giftSetBarCount(product);
+  const glycerinBars = getGlycerinBars(catalogProducts);
+  const selectedBars = selectedGiftSetCount(giftSetCounts);
+  const chosenGiftSetBars = expandGiftSetSelection(
+    catalogProducts,
+    giftSetCounts
+  );
+  const giftSetReady =
+    setSize === 0 ||
+    (selectedBars === setSize &&
+      chosenGiftSetBars.length === setSize &&
+      chosenGiftSetBars.every((bar) => bar.inStock));
 
   useEffect(() => {
     setMounted(true);
@@ -92,12 +115,15 @@ export default function ProductDetailClient({
 
   const handleAddToCart = () => {
     if (!product.inStock) return;
-    if (product.bundleIncludes?.length) {
-      const components = expandBundleProducts(product).map(
-        (component) =>
-          catalogProducts.find((p) => p.slug === component.slug) ?? component
-      );
-      addProducts(components);
+    if (setSize > 0) {
+      if (!giftSetReady) {
+        toast.error(
+          "Choose your bars",
+          `Select ${setSize} in-stock glycerin bars for this set.`
+        );
+        return;
+      }
+      addProducts(chosenGiftSetBars);
     } else {
       addItem(product, quantity);
     }
@@ -220,13 +246,22 @@ export default function ProductDetailClient({
               </div>
 
               <SubscribeSaveOption
-                enabled={canSubscribe && !product.bundleIncludes?.length}
+                enabled={canSubscribe && setSize === 0}
                 intervalId={subscribeInterval}
                 onChange={setSubscribeInterval}
               />
 
+              {setSize > 0 && (
+                <GiftSetBarPicker
+                  bars={glycerinBars}
+                  requiredCount={setSize}
+                  counts={giftSetCounts}
+                  onChange={setGiftSetCounts}
+                />
+              )}
+
               <div className="flex items-center gap-4">
-                {!product.bundleIncludes?.length && (
+                {setSize === 0 && (
                   <div
                     className="flex items-center border border-border rounded-lg"
                     role="group"
@@ -261,11 +296,11 @@ export default function ProductDetailClient({
                   ref={primaryCartRef}
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={!product.inStock}
+                  disabled={!product.inStock || !giftSetReady}
                   aria-live="polite"
                   className={cn(
                     "flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-3 text-sm font-semibold tracking-wider uppercase transition-all sm:px-8",
-                    !product.inStock
+                    !product.inStock || !giftSetReady
                       ? "cursor-not-allowed bg-foreground-muted/20 text-foreground-muted"
                       : justAdded
                         ? "bg-success text-white"
@@ -281,9 +316,11 @@ export default function ProductDetailClient({
                     ? "Out of Stock"
                     : justAdded
                       ? "Added to Cart"
-                      : product.bundleIncludes?.length
-                        ? "Add Set to Cart"
-                        : "Add to Cart"}
+                      : setSize > 0 && !giftSetReady
+                        ? `Choose ${setSize} bars`
+                        : setSize > 0
+                          ? "Add Set to Cart"
+                          : "Add to Cart"}
                 </button>
               </div>
 
@@ -349,10 +386,10 @@ export default function ProductDetailClient({
                 </AnimatePresence>
               </div>
 
-              {product.bundleIncludes && product.bundleIncludes.length > 0 && (
+              {setSize > 0 && (
                 <p className="text-xs leading-relaxed text-foreground-muted">
-                  This set adds {product.bundleIncludes.length} bars to your
-                  cart. Glycerin Duo / Trio / Discovery pricing is applied
+                  Choose {setSize} bars above. They go into your cart, and
+                  Glycerin Duo / Trio / Discovery pricing is applied
                   automatically.
                 </p>
               )}
@@ -472,10 +509,10 @@ export default function ProductDetailClient({
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={!product.inStock}
+                  disabled={!product.inStock || !giftSetReady}
                   className={cn(
                     "flex flex-1 items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-semibold tracking-wider uppercase transition-all",
-                    !product.inStock
+                    !product.inStock || !giftSetReady
                       ? "cursor-not-allowed bg-foreground-muted/20 text-foreground-muted"
                       : justAdded
                         ? "bg-success text-white"
@@ -491,7 +528,11 @@ export default function ProductDetailClient({
                     ? "Out of Stock"
                     : justAdded
                       ? "Added"
-                      : "Add to Cart"}
+                      : setSize > 0 && !giftSetReady
+                        ? `Choose ${setSize} bars`
+                        : setSize > 0
+                          ? "Add Set"
+                          : "Add to Cart"}
                 </button>
               </div>
             </div>

@@ -11,34 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { collections } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
-type FilterKey = "collection" | "category" | "price" | "skin" | "availability";
-
-const PRICE_OPTIONS = [
-  "Under PKR 1,000",
-  "PKR 1,000 – 1,500",
-  "Over PKR 1,500",
-] as const;
-
-const SKIN_OPTIONS = [
-  "dry",
-  "sensitive",
-  "oily",
-  "normal",
-  "acne-prone",
-  "damaged",
-] as const;
-
-function matchesPrice(priceCents: number, buckets: string[]): boolean {
-  if (!buckets.length) return true;
-  return buckets.some((bucket) => {
-    if (bucket === "Under PKR 1,000") return priceCents < 100_000;
-    if (bucket === "PKR 1,000 – 1,500") {
-      return priceCents >= 100_000 && priceCents <= 150_000;
-    }
-    if (bucket === "Over PKR 1,500") return priceCents > 150_000;
-    return false;
-  });
-}
+type FilterKey = "collection";
 
 function DropdownFilter({
   label,
@@ -145,10 +118,6 @@ function DropdownFilter({
 
 const emptyFilters: Record<FilterKey, string[]> = {
   collection: [],
-  category: [],
-  price: [],
-  skin: [],
-  availability: [],
 };
 
 export default function ShopPage() {
@@ -160,16 +129,14 @@ export default function ShopPage() {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const collection = params.get("collection");
-    const category = params.get("category");
     const gift = params.get("sets");
     setSelectedFilters((prev) => ({
       ...prev,
-      collection: collection ? [collection] : prev.collection,
-      category: category
-        ? [category]
+      collection: collection
+        ? [collection]
         : gift === "1"
-          ? ["Gift Set"]
-          : prev.category,
+          ? ["Gift Sets"]
+          : prev.collection,
     }));
   }, []);
 
@@ -181,12 +148,6 @@ export default function ShopPage() {
     return Array.from(new Set([...fromCatalog, ...fromProducts])).sort((a, b) =>
       a.localeCompare(b)
     );
-  }, [products]);
-
-  const categoryOptions = useMemo(() => {
-    return Array.from(
-      new Set(products.map((p) => p.category).filter(Boolean))
-    ).sort((a, b) => a.localeCompare(b));
   }, [products]);
 
   const totalActive = Object.values(selectedFilters).reduce(
@@ -213,24 +174,6 @@ export default function ShopPage() {
         selectedFilters.collection.length &&
         !selectedFilters.collection.includes(p.collection ?? "")
       ) {
-        return false;
-      }
-      if (
-        selectedFilters.category.length &&
-        !selectedFilters.category.includes(p.category)
-      ) {
-        return false;
-      }
-      if (!matchesPrice(p.priceCents, selectedFilters.price)) {
-        return false;
-      }
-      if (selectedFilters.skin.length) {
-        const concerns = p.skinConcern ?? [];
-        if (!selectedFilters.skin.some((s) => concerns.includes(s))) {
-          return false;
-        }
-      }
-      if (selectedFilters.availability.includes("In stock") && !p.inStock) {
         return false;
       }
       return true;
@@ -274,34 +217,6 @@ export default function ShopPage() {
                 filterKey="collection"
                 options={collectionOptions}
                 selected={selectedFilters.collection}
-                onToggle={toggleFilter}
-              />
-              <DropdownFilter
-                label="Type"
-                filterKey="category"
-                options={categoryOptions}
-                selected={selectedFilters.category}
-                onToggle={toggleFilter}
-              />
-              <DropdownFilter
-                label="Price"
-                filterKey="price"
-                options={[...PRICE_OPTIONS]}
-                selected={selectedFilters.price}
-                onToggle={toggleFilter}
-              />
-              <DropdownFilter
-                label="Skin"
-                filterKey="skin"
-                options={[...SKIN_OPTIONS]}
-                selected={selectedFilters.skin}
-                onToggle={toggleFilter}
-              />
-              <DropdownFilter
-                label="Stock"
-                filterKey="availability"
-                options={["In stock"]}
-                selected={selectedFilters.availability}
                 onToggle={toggleFilter}
               />
             </div>
@@ -352,7 +267,7 @@ export default function ShopPage() {
             >
               {filtered.map((product, i) => (
                 <ProductCard
-                  key={product.id}
+                  key={product.slug}
                   product={product}
                   priority={i < 3}
                   animateEntrance={false}

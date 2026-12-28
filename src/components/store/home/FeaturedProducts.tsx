@@ -5,6 +5,13 @@ export const dynamic = "force-dynamic";
 
 const COUNT = 4;
 
+const BEST_SELLER_SLUGS = [
+  "beach-soap",
+  "radiance",
+  "nourish-goat-milk-aloe",
+  "clarity",
+] as const;
+
 export default async function FeaturedProducts() {
   const [featuredFromDb, allProducts] = await Promise.all([
     getFeaturedProducts(),
@@ -17,27 +24,37 @@ export default async function FeaturedProducts() {
       labels.includes((p.badge ?? "").toLowerCase())
     );
 
-  const prioritized = [
-    ...byBadge(["bestseller", "best seller"]),
-    ...byBadge(["new", "sale", "gift"]),
-    ...featuredFromDb.filter(
-      (p) =>
-        p.inStock &&
-        !byBadge(["bestseller", "best seller", "new", "sale", "gift"]).some(
-          (b) => b.id === p.id
-        )
-    ),
-    ...inStock.filter((p) => p.category !== "Gift Set"),
-  ];
+  const seen = new Set<string>();
+  const featured = [];
 
-  const seen = new Set<number>();
-  const featured = prioritized
-    .filter((p) => {
-      if (seen.has(p.id)) return false;
-      seen.add(p.id);
-      return true;
-    })
-    .slice(0, COUNT);
+  for (const slug of BEST_SELLER_SLUGS) {
+    const match = inStock.find((p) => p.slug === slug && !seen.has(p.slug));
+    if (!match) continue;
+    seen.add(match.slug);
+    featured.push(match);
+  }
+
+  if (featured.length < COUNT) {
+    const fallback = [
+      ...byBadge(["bestseller", "best seller"]),
+      ...byBadge(["new", "sale", "gift"]),
+      ...featuredFromDb.filter((p) => p.inStock),
+      ...inStock.filter((p) => p.category !== "Gift Set"),
+    ];
+
+    for (const product of fallback) {
+      if (featured.length >= COUNT) break;
+      if (
+        seen.has(product.slug) ||
+        product.slug === "sea-voyage-soap" ||
+        product.slug === "sea-voyage"
+      ) {
+        continue;
+      }
+      seen.add(product.slug);
+      featured.push(product);
+    }
+  }
 
   return <FeaturedProductsClient featured={featured} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,14 +19,25 @@ const navLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
+const collectionSubLinks = [
+  { label: "Hydrating glycerin bars", href: "/collections/hydrating-glycerin-bars" },
+  { label: "Cream soap", href: "/collections/radiance-cream-soap" },
+  { label: "Shampoos", href: "/collections/hair-rituals" },
+];
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const pathnameRef = useRef(pathname);
-  pathnameRef.current = pathname;
   const isHome = pathname === "/";
+
+  const closeMenu = () => {
+    setMobileOpen(false);
+    setCollectionsOpen(false);
+  };
+
   const { fadeUp } = useAnimations();
   const { isSignedIn, user } = useUser();
   const { totalItems, openCart, hydrated } = useCart();
@@ -39,7 +50,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (pathnameRef.current === "/") {
+      if (pathname === "/") {
         const hero = document.getElementById("scroll-hero");
         if (hero) {
           const announceOffset =
@@ -61,16 +72,22 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);
 
-  useEffect(() => {
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+    setCollectionsOpen(false);
+  }
 
   useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        setCollectionsOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -97,6 +114,7 @@ export default function Navbar() {
               priority
               surface={transparent ? "onDark" : "onLight"}
               className="transition-all duration-300 group-hover:opacity-90"
+              imgClassName="h-12 max-w-[180px] sm:h-14 sm:max-w-[220px]"
             />
           </Link>
 
@@ -186,7 +204,7 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               className="fixed inset-0 z-60 bg-foreground/50 backdrop-blur-sm"
               aria-hidden
             />
@@ -205,7 +223,7 @@ export default function Navbar() {
                 <SemziLogo className="h-8 sm:h-9" />
                 <button
                   type="button"
-                  onClick={() => setMobileOpen(false)}
+                  onClick={closeMenu}
                   aria-label="Close menu"
                   className="rounded-full border border-border/80 p-2.5 text-foreground transition-all duration-300 hover:bg-accent/15 hover:text-accent"
                 >
@@ -225,28 +243,76 @@ export default function Navbar() {
                   ].map(
                     (link, i) => {
                       const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                      const isCollections = link.href === "/collections";
                       return (
                         <motion.li
                           key={link.href}
                           initial={{ opacity: 0, x: 24 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: 0.08 + i * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                          className={isCollections ? "border-b border-border/40" : undefined}
                         >
-                          <Link
-                            href={link.href}
-                            onClick={() => setMobileOpen(false)}
-                            aria-current={active ? "page" : undefined}
-                            className={`group flex items-baseline gap-5 border-b border-border/40 py-5 transition-colors duration-300 ${
-                              active ? "text-accent-strong" : "text-foreground hover:text-accent-strong"
-                            }`}
+                          <div
+                            className={isCollections ? "group/collections" : undefined}
+                            onMouseEnter={isCollections ? () => setCollectionsOpen(true) : undefined}
+                            onMouseLeave={isCollections ? () => setCollectionsOpen(false) : undefined}
+                            onFocus={isCollections ? () => setCollectionsOpen(true) : undefined}
+                            onBlur={
+                              isCollections
+                                ? (event) => {
+                                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                                      setCollectionsOpen(false);
+                                    }
+                                  }
+                                : undefined
+                            }
                           >
-                            <span className="shrink-0 font-mono text-[11px] font-medium tracking-[0.18em] text-foreground-muted/55">
-                              {String(i + 1).padStart(2, "0")}
-                            </span>
-                            <span className="font-serif text-2xl font-medium leading-none tracking-tight">
-                              {link.label}
-                            </span>
-                          </Link>
+                            <Link
+                              href={link.href}
+                              onClick={(event) => {
+                                if (
+                                  isCollections &&
+                                  window.matchMedia("(hover: none)").matches &&
+                                  !collectionsOpen
+                                ) {
+                                  event.preventDefault();
+                                  setCollectionsOpen(true);
+                                  return;
+                                }
+                                closeMenu();
+                              }}
+                              aria-current={active ? "page" : undefined}
+                              aria-expanded={isCollections ? collectionsOpen : undefined}
+                              aria-controls={isCollections ? "collections-subnav" : undefined}
+                              className={`group flex items-baseline gap-5 py-5 transition-colors duration-300 ${
+                                isCollections ? "" : "border-b border-border/40"
+                              } ${
+                                active ? "text-accent-strong" : "text-foreground hover:text-accent-strong"
+                              }`}
+                            >
+                              <span className="shrink-0 font-mono text-[11px] font-medium tracking-[0.18em] text-foreground-muted/55">
+                                {String(i + 1).padStart(2, "0")}
+                              </span>
+                              <span className="font-serif text-2xl font-medium leading-none tracking-tight">
+                                {link.label}
+                              </span>
+                            </Link>
+                            {isCollections && collectionsOpen && (
+                              <ul id="collections-subnav" className="pb-3 pl-12">
+                                {collectionSubLinks.map((subLink) => (
+                                  <li key={subLink.href}>
+                                    <Link
+                                      href={subLink.href}
+                                      onClick={closeMenu}
+                                      className="flex min-h-11 items-center font-serif text-lg text-foreground-muted transition-colors duration-300 hover:text-accent-strong"
+                                    >
+                                      {subLink.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
                         </motion.li>
                       );
                     }

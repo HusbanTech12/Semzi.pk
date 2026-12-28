@@ -73,6 +73,7 @@ export default async function ProductPage({ params }: Props) {
     <>
       <JsonLd data={productJsonLd(product)} />
       <ProductDetailClient
+        key={product.slug}
         product={product}
         relatedProducts={relatedProducts}
         catalogProducts={catalogProducts}

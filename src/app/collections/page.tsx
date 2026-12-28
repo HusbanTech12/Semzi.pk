@@ -42,9 +42,8 @@ export default function CollectionsPage() {
             </Reveal>
             <Reveal delay={0.16}>
               <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-foreground-muted sm:text-lg">
-                Four deliberate series — hydrating glycerin bars, botanical edits,
-                cream soap radiance, and wash-off hair rituals. One honest
-                ingredients list at a time.
+                Hydrating glycerin bars, botanical edits. Radiance cream soap and
+                hair care rituals. Meant for everyday care.
               </p>
             </Reveal>
           </div>

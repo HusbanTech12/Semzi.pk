@@ -10,7 +10,6 @@ Semzi is a premium DTC skincare brand selling handcrafted glycerin bars, cream s
 - All products: https://www.semzi.store/shop
 - Collections: https://www.semzi.store/collections
 - Gift sets: https://www.semzi.store/shop?sets=1
-- Which soap guide: https://www.semzi.store/which-soap
 - FAQ: https://www.semzi.store/faq
 - Shipping & returns: https://www.semzi.store/shipping
 - Journal: https://www.semzi.store/journal

@@ -28,7 +28,6 @@ const footerLinks = {
       label: c.name,
       href: `/collections/${c.slug}`,
     })),
-    { label: "Gift Sets", href: "/shop?sets=1" },
   ],
   Company: [
     { label: "About", href: "/about" },
@@ -39,7 +38,6 @@ const footerLinks = {
   Support: [
     { label: "FAQ", href: "/faq" },
     { label: "Shipping & Returns", href: "/shipping" },
-    { label: "Which soap is right for me?", href: "/which-soap" },
     { label: "Privacy Policy", href: "/privacy" },
     { label: "Terms of Service", href: "/terms" },
   ],
@@ -76,8 +74,8 @@ export default function Footer() {
               />
             </Link>
             <p className="max-w-sm text-sm font-medium leading-relaxed text-white/90">
-              Handmade natural soap, crafted with patience and care. Nothing harsh
-              — just simple, skin-friendly ingredients you can trust.
+              Handmade soaps and hair care, made with thoughtfully chosen,
+              skin-friendly ingredients you can trust.
             </p>
 
             <ul className="space-y-2.5 text-sm font-medium text-white/90">

@@ -38,7 +38,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/size-guide",
-        destination: "/which-soap",
+        destination: "/faq?topic=which-soap",
+        permanent: true,
+      },
+      {
+        source: "/which-soap",
+        destination: "/faq?topic=which-soap",
         permanent: true,
       },
     ];

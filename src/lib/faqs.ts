@@ -13,12 +13,12 @@ export const faqs: FaqItem[] = [
   {
     id: "longevity",
     q: "How long do your products last?",
-    a: "Our artisan soaps last 4–6 weeks with daily use when kept in a dry soap dish between uses. Shampoos should be used within 12 months of opening.",
+    a: "Our artisan soap lasts depends on daily use when kept in a dry soap dish between uses. Shampoos should be used with 12 months of opening.",
   },
   {
     id: "sensitive-skin",
     q: "Are your products safe for sensitive skin?",
-    a: "Yes — we formulate with sensitive skin in mind and avoid common irritants like sulfates, parabens, and synthetic fragrances. We always recommend a patch test before first use.",
+    a: "Our products are made to be gentle, with every ingredient listed so you can check what suits you. Everyone's skin is different, so we suggest patch-testing before first use. If irritation occurs, stop using the product.",
   },
   {
     id: "shipping",
@@ -28,7 +28,7 @@ export const faqs: FaqItem[] = [
   {
     id: "returns",
     q: "What is your return policy?",
-    a: "We stand by our products. If you're not satisfied, contact us within 30 days of delivery for a full refund or exchange. Products must be at least 75% unused.",
+    a: "Unopened products can be exchanged within 7 days of delivery. Return shipping is paid by the customer unless the item is damaged or incorrect.",
   },
   {
     id: "cod",
@@ -48,6 +48,6 @@ export const faqs: FaqItem[] = [
   {
     id: "which-soap",
     q: "Which soap is right for my skin?",
-    a: "It depends on your skin type and concerns. Visit our Which soap is right for me? guide for dry, oily, sensitive, and combination recommendations — or message us on WhatsApp for a personal pick.",
+    a: "Start with how you want to feel. Hydrating Glycerin Bars are for a soft, creamy body cleanse, Botanical Edits are made for extra dry or delicate skin, and Radiance Cream Soap is for the face. If your skin is sensitive, patch-test first. We're also happy to help you choose: message us on WhatsApp and we'll suggest a bar.",
   },
 ];

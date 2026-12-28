@@ -222,7 +222,7 @@ export default function Hero() {
                 transition={{ ...(fadeLeft.transition ?? {}), delay: 0.08 }}
                 className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent-subtle"
               >
-                Handmade in Pakistan
+                Made in Pakistan
               </motion.p>
 
               <motion.h1
@@ -235,9 +235,9 @@ export default function Hero() {
                 }}
                 className="font-serif text-3xl font-bold leading-[1.2] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.55)] sm:text-4xl lg:text-5xl"
               >
-                Natural Soap
+                Gentle soaps.
                 <br />
-                <span className="text-accent-subtle">Nothing Harsh</span>
+                <span className="text-accent-subtle">Nothing harsh.</span>
               </motion.h1>
 
               <motion.p
@@ -246,8 +246,8 @@ export default function Hero() {
                 transition={{ ...(fadeLeft.transition ?? {}), delay: 0.28 }}
                 className="max-w-sm text-sm font-medium leading-relaxed text-white/90 sm:text-base"
               >
-                Small-batch bars for skin and hair — clean ingredients, no harsh
-                extras.
+                Glycerin soaps, a creamy face cleanser and sulfate-free hair
+                care. Rituals for everyday use.
               </motion.p>
 
               <motion.div
@@ -257,10 +257,10 @@ export default function Hero() {
                 className="flex flex-wrap items-center gap-3 pt-2 sm:pt-3"
               >
                 <Link
-                  href="/#best-sellers"
+                  href="/collections"
                   className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.15em] text-foreground transition-colors duration-300 hover:bg-accent-strong hover:text-background"
                 >
-                  Shop Best Sellers
+                  Explore the Collection
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
+import { matchAssistantFaq } from "@/lib/assistant-copy";
 import { buildSemziSystemPrompt, type ChatMessage } from "@/lib/chat";
 
 export const runtime = "nodejs";
@@ -43,6 +44,14 @@ export async function POST(req: Request) {
         { error: "Please send a message to continue." },
         { status: 400 }
       );
+    }
+
+    const latest = messages[messages.length - 1];
+    if (latest?.role === "user") {
+      const canned = matchAssistantFaq(latest.content);
+      if (canned) {
+        return NextResponse.json({ reply: canned });
+      }
     }
 
     const client = getClient();

@@ -87,9 +87,17 @@ function buildProductMap(rows: Awaited<ReturnType<typeof getAllProductsRaw>>): M
       map.set(p.id, {
         id: p.id,
         slug: p.slug,
-        name: p.name,
+        name:
+          p.slug === "radiance"
+            ? (catalog?.name ?? "Radiance Cream Soap")
+            : p.name,
         category: p.category ?? catalog?.category ?? "Artisan Soap",
-        description: p.description ?? catalog?.description ?? "",
+        description:
+          p.slug === "glycerin-duo" ||
+          p.slug === "glycerin-trio" ||
+          p.slug === "discovery-set"
+            ? (catalog?.description ?? p.description ?? "")
+            : (p.description ?? catalog?.description ?? ""),
         priceCents: p.priceCents,
         compareAtPriceCents:
           p.compareAtPriceCents ?? catalog?.compareAtPriceCents ?? undefined,
@@ -137,6 +145,7 @@ function buildProductMap(rows: Awaited<ReturnType<typeof getAllProductsRaw>>): M
       entry.slug === "clarity" ||
       entry.slug === "balance" ||
       entry.slug === "restore" ||
+      entry.slug === "radiance" ||
       entry.images.length === 0 ||
       entry.images.every((url) => url.startsWith("http"));
     if (preferCatalog) {

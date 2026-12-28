@@ -30,11 +30,6 @@ export default function AnnouncementBar() {
       href: "/shipping",
       text: `Free delivery over ${formatFreeShippingThreshold()}  ·  Cash on delivery nationwide`,
     };
-    const firstOrder: AnnounceMessage = {
-      id: "first-order",
-      href: "/#join-journal",
-      text: "10% off your first order — join the Journal",
-    };
     const campaign = getActiveCampaign();
     if (campaign) {
       return [
@@ -46,7 +41,7 @@ export default function AnnouncementBar() {
         deliveryCod,
       ];
     }
-    return [deliveryCod, firstOrder];
+    return [deliveryCod];
   }, []);
 
   const hidden =

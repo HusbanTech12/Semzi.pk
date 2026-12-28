@@ -6,6 +6,7 @@ import { MessageCircle, Send, X, Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import SemziLogo from "@/components/SemziLogo";
+import { ASSISTANT_STARTERS, ASSISTANT_WELCOME } from "@/lib/assistant-copy";
 import { toast } from "@/lib/toast";
 
 type UiMessage = {
@@ -13,12 +14,6 @@ type UiMessage = {
   role: "user" | "assistant";
   content: string;
 };
-
-const STARTERS = [
-  "Which soap is best for dry skin?",
-  "Tell me about Clarity shampoo",
-  "What's in your Hair Rituals line?",
-];
 
 function renderContent(text: string) {
   const parts = text.split(/(\/[a-z0-9\-_/]+)/gi);
@@ -49,12 +44,12 @@ export default function ChatWidget() {
     {
       id: "welcome",
       role: "assistant",
-      content:
-        "Hi — I'm the Semzi assistant. Ask about soaps, shampoos, ingredients, or which ritual fits your skin.",
+      content: ASSISTANT_WELCOME,
     },
   ]);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const messageCountRef = useRef(0);
 
   const hidden = pathname?.startsWith("/admin") || pathname?.startsWith("/sign-");
 
@@ -78,8 +73,9 @@ export default function ChatWidget() {
 
     setError(null);
     setInput("");
+    messageCountRef.current += 1;
     const userMsg: UiMessage = {
-      id: `u-${Date.now()}`,
+      id: `u-${messageCountRef.current}`,
       role: "user",
       content,
     };
@@ -101,10 +97,12 @@ export default function ChatWidget() {
       if (!res.ok) {
         throw new Error(data.error || "Request failed");
       }
+      messageCountRef.current += 1;
+      const replyId = `a-${messageCountRef.current}`;
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now()}`,
+          id: replyId,
           role: "assistant",
           content: data.reply || "I couldn't find a reply.",
         },
@@ -192,7 +190,7 @@ export default function ChatWidget() {
 
               {messages.length <= 1 && !loading && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {STARTERS.map((s) => (
+                  {ASSISTANT_STARTERS.map((s) => (
                     <button
                       key={s}
                       type="button"

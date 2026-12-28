@@ -30,7 +30,7 @@ export const journalPosts: JournalPost[] = [
     body: [
       "Glycerin is a humectant — it helps skin hold onto water while you cleanse. That is why a well-made glycerin bar can feel softer than a typical detergent-heavy wash, especially in dry seasons.",
       "Semzi hydrating glycerin bars are small-batch and ingredient-forward. We keep formulas simple and skin-friendly, with full INCI on every product page so you can read what goes on your skin.",
-      "If your skin feels tight after washing, start with a gentle glycerin bar, lukewarm water, and a light moisturizer while skin is still slightly damp. For scent and skin-type picks, see our which-soap guide.",
+      "If your skin feels tight after washing, start with a gentle glycerin bar, lukewarm water, and a light moisturizer while skin is still slightly damp. For scent and skin-type picks, message us on WhatsApp.",
     ],
   },
   {

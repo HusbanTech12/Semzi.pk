@@ -44,7 +44,7 @@ const sections = [
     id: "returns",
     title: "Returns & exchanges",
     paragraphs: [
-      "If a bar or ritual is not right for you, contact us within 30 days of delivery. Products should be at least 75% unused and in resaleable condition. Approved returns can be refunded or exchanged for another Semzi product. Return shipping for change-of-mind may be your responsibility unless we advise otherwise.",
+      "Unopened products can be exchanged within 7 days of delivery. Return shipping is paid by the customer unless the item is damaged or incorrect.",
     ],
   },
   {
@@ -68,13 +68,13 @@ export default function ShippingPage() {
     <SupportPageShell
       eyebrow="Support"
       title="Shipping & Returns"
-      description={`Free delivery from ${freeDelivery}. Cash on Delivery available. Straightforward returns within 30 days.`}
+      description={`Free delivery from ${freeDelivery}. Cash on Delivery available. Unopened products can be exchanged within 7 days.`}
     >
       <div className="mb-10 grid gap-4 sm:grid-cols-3">
         {[
           { label: "Free delivery", value: `From ${freeDelivery}` },
           { label: "Standard transit", value: "3–5 business days" },
-          { label: "Returns window", value: "30 days" },
+          { label: "Exchange window", value: "7 days" },
         ].map((item) => (
           <div
             key={item.label}

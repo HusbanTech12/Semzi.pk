@@ -16,7 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/shipping",
     "/privacy",
     "/terms",
-    "/which-soap",
     "/social",
     "/journal",
   ].map((path) => ({

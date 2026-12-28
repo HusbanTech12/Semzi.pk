@@ -13,8 +13,7 @@ import {
   formatWeightGrams,
   normalizeBadge,
 } from "@/lib/product-display";
-import { expandBundleProducts, type Product } from "@/lib/products";
-import { useProducts } from "@/lib/use-products";
+import { type Product } from "@/lib/products";
 import PriceDisplay from "./PriceDisplay";
 
 interface ProductCardProps {
@@ -33,8 +32,7 @@ export default function ProductCard({
   const [imgIndex, setImgIndex] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
   const { scaleInView } = useAnimations();
-  const { addItem, addProducts } = useCart();
-  const { products: catalog } = useProducts();
+  const { addItem } = useCart();
 
   useEffect(() => {
     if (!justAdded) return;
@@ -61,15 +59,7 @@ export default function ProductCard({
     e.stopPropagation();
     if (!product.inStock) return;
 
-    if (product.bundleIncludes?.length) {
-      const components = expandBundleProducts(product).map(
-        (component) =>
-          catalog.find((p) => p.slug === component.slug) ?? component
-      );
-      addProducts(components);
-    } else {
-      addItem(product, 1);
-    }
+    addItem(product, 1);
     setJustAdded(true);
   }
 
@@ -200,39 +190,47 @@ export default function ProductCard({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!product.inStock}
-            aria-label={
-              !product.inStock
-                ? `${product.name} is out of stock`
-                : justAdded
-                  ? `${product.name} added to cart`
-                  : `Add ${product.name} to cart`
-            }
-            className={cn(
-              "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-300",
-              !product.inStock
-                ? "cursor-not-allowed bg-foreground-muted/15 text-foreground-muted"
-                : justAdded
-                  ? "bg-success text-white shadow-md"
-                  : "bg-accent text-background shadow-[0_8px_24px_-10px_rgba(142,106,56,0.55)] hover:bg-accent-strong hover:shadow-[0_10px_28px_-8px_rgba(199,154,86,0.5)]"
-            )}
-          >
-            {justAdded ? (
-              <Check className="h-3.5 w-3.5" />
-            ) : (
+          {product.bundleIncludes?.length ? (
+            <Link
+              href={`/product/${product.slug}`}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-background shadow-[0_8px_24px_-10px_rgba(142,106,56,0.55)] transition-all duration-300 hover:bg-accent-strong hover:shadow-[0_10px_28px_-8px_rgba(199,154,86,0.5)]"
+            >
               <ShoppingBag className="h-3.5 w-3.5" />
-            )}
-            {!product.inStock
-              ? "Out of Stock"
-              : justAdded
-                ? "Added"
-                : product.bundleIncludes?.length
-                  ? "Add Set"
+              Choose bars
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!product.inStock}
+              aria-label={
+                !product.inStock
+                  ? `${product.name} is out of stock`
+                  : justAdded
+                    ? `${product.name} added to cart`
+                    : `Add ${product.name} to cart`
+              }
+              className={cn(
+                "flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-300",
+                !product.inStock
+                  ? "cursor-not-allowed bg-foreground-muted/15 text-foreground-muted"
+                  : justAdded
+                    ? "bg-success text-white shadow-md"
+                    : "bg-accent text-background shadow-[0_8px_24px_-10px_rgba(142,106,56,0.55)] hover:bg-accent-strong hover:shadow-[0_10px_28px_-8px_rgba(199,154,86,0.5)]"
+              )}
+            >
+              {justAdded ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <ShoppingBag className="h-3.5 w-3.5" />
+              )}
+              {!product.inStock
+                ? "Out of Stock"
+                : justAdded
+                  ? "Added"
                   : "Add to Cart"}
-          </button>
+            </button>
+          )}
         </div>
       </div>
     </motion.article>
