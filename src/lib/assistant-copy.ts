@@ -54,7 +54,7 @@ export const assistantFaqs: AssistantFaq[] = [
   },
 ];
 
-export const ASSISTANT_STARTERS = assistantFaqs.slice(0, 3).map((item) => item.q);
+export const ASSISTANT_STARTERS = assistantFaqs.map((item) => item.q);
 
 function normalizeQuestion(value: string) {
   return value
@@ -69,4 +69,11 @@ export function matchAssistantFaq(question: string): string | null {
   if (!needle) return null;
   const match = assistantFaqs.find((item) => normalizeQuestion(item.q) === needle);
   return match?.a ?? null;
+}
+
+export function remainingAssistantQuestions(asked: string[]): string[] {
+  const askedSet = new Set(asked.map(normalizeQuestion).filter(Boolean));
+  return assistantFaqs
+    .map((item) => item.q)
+    .filter((question) => !askedSet.has(normalizeQuestion(question)));
 }

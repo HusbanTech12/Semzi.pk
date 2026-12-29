@@ -6,7 +6,10 @@ import { MessageCircle, Send, X, Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import SemziLogo from "@/components/SemziLogo";
-import { ASSISTANT_STARTERS, ASSISTANT_WELCOME } from "@/lib/assistant-copy";
+import {
+  ASSISTANT_WELCOME,
+  remainingAssistantQuestions,
+} from "@/lib/assistant-copy";
 import { toast } from "@/lib/toast";
 
 type UiMessage = {
@@ -48,13 +51,31 @@ export default function ChatWidget() {
     },
   ]);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const latestReplyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const messageCountRef = useRef(0);
 
   const hidden = pathname?.startsWith("/admin") || pathname?.startsWith("/sign-");
+  const remainingQuestions = remainingAssistantQuestions(
+    messages.filter((m) => m.role === "user").map((m) => m.content)
+  );
 
   useEffect(() => {
     if (!open) return;
+    const list = listRef.current;
+    if (!list) return;
+    if (messages.length <= 1 && !loading) {
+      list.scrollTop = 0;
+      return;
+    }
+    if (!loading && latestReplyRef.current) {
+      latestReplyRef.current.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      return;
+    }
     bottomRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   }, [messages, open, loading, reduceMotion]);
 
@@ -132,7 +153,7 @@ export default function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.96 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto mb-3 flex h-[min(560px,70vh)] w-[min(100vw-2rem,380px)] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-[0_24px_60px_-20px_rgba(43,33,24,0.35)]"
+            className="pointer-events-auto mb-3 flex h-[min(560px,calc(100dvh_-_13rem))] w-[min(100vw-2rem,380px)] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-[0_24px_60px_-20px_rgba(43,33,24,0.35)]"
             role="dialog"
             aria-label="Semzi chat assistant"
           >
@@ -155,10 +176,17 @@ export default function ChatWidget() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
-              {messages.map((m) => (
+            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+              {messages.map((m, index) => (
                 <div
                   key={m.id}
+                  ref={
+                    index === messages.length - 1 &&
+                    m.role === "assistant" &&
+                    m.id !== "welcome"
+                      ? latestReplyRef
+                      : undefined
+                  }
                   className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
@@ -187,10 +215,13 @@ export default function ChatWidget() {
                   {error}
                 </p>
               )}
+              <div ref={bottomRef} />
+            </div>
 
-              {messages.length <= 1 && !loading && (
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {ASSISTANT_STARTERS.map((s) => (
+            {!loading && remainingQuestions.length > 0 && (
+              <div className="max-h-28 overflow-y-auto border-t border-border px-4 py-2">
+                <div className="flex flex-wrap gap-2">
+                  {remainingQuestions.map((s) => (
                     <button
                       key={s}
                       type="button"
@@ -201,9 +232,8 @@ export default function ChatWidget() {
                     </button>
                   ))}
                 </div>
-              )}
-              <div ref={bottomRef} />
-            </div>
+              </div>
+            )}
 
             <form
               onSubmit={onSubmit}
