@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useProducts } from "@/lib/use-products";
 import PriceDisplay from "@/components/PriceDisplay";
-import { formatWeightGrams } from "@/lib/product-display";
+import { formatProductSize } from "@/lib/product-display";
 import type { ProductResult } from "@/lib/db-queries";
 
 type SearchDialogProps = {
@@ -241,7 +241,10 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
                     className="space-y-1"
                   >
                     {results.map((product, index) => {
-                      const weight = formatWeightGrams(product.weightGrams);
+                      const size = formatProductSize(product);
+                      const meta = product.volumeMl
+                        ? product.tagline?.trim() || product.collection
+                        : product.collection;
                       const active = index === activeIndex;
                       return (
                         <li
@@ -274,9 +277,11 @@ export default function SearchDialog({ open, onClose }: SearchDialogProps) {
                               <p className="truncate text-sm font-medium text-foreground">
                                 {product.name}
                               </p>
-                              <p className="truncate text-xs text-foreground-muted">
-                                {product.collection}
-                                {weight ? ` · ${weight}` : ""}
+                              <p className="flex min-w-0 items-baseline gap-1 text-xs text-foreground-muted">
+                                <span className="truncate">{meta}</span>
+                                {size ? (
+                                  <span className="shrink-0">· {size}</span>
+                                ) : null}
                               </p>
                             </div>
                             <PriceDisplay

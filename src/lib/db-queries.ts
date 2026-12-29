@@ -33,6 +33,7 @@ export interface ProductResult {
   collection?: string;
   skinConcern?: string[];
   weightGrams?: number;
+  volumeMl?: number;
   rating?: { average: number; count: number };
   pairsWithSlugs?: string[];
   bundleIncludes?: string[];
@@ -110,6 +111,7 @@ function buildProductMap(rows: Awaited<ReturnType<typeof getAllProductsRaw>>): M
         collection: row.collection?.name ?? catalog?.collection ?? undefined,
         skinConcern: catalog?.skinConcern,
         weightGrams: catalog?.weightGrams,
+        volumeMl: catalog?.volumeMl,
         rating: catalog?.rating,
         pairsWithSlugs: catalog?.pairsWithSlugs,
         bundleIncludes: catalog?.bundleIncludes,

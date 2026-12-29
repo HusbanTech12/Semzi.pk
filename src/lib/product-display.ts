@@ -20,3 +20,15 @@ export function formatWeightGrams(grams?: number | null): string | undefined {
   if (!grams || grams <= 0) return undefined;
   return `${grams} g`;
 }
+
+export function formatVolumeMl(ml?: number | null): string | undefined {
+  if (!ml || ml <= 0) return undefined;
+  return `${ml} ml`;
+}
+
+export function formatProductSize(product: {
+  weightGrams?: number | null;
+  volumeMl?: number | null;
+}): string | undefined {
+  return formatVolumeMl(product.volumeMl) ?? formatWeightGrams(product.weightGrams);
+}

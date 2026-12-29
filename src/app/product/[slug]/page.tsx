@@ -36,6 +36,7 @@ function toProduct(result: ProductResult): Product {
     collection: result.collection,
     skinConcern: result.skinConcern,
     weightGrams: result.weightGrams,
+    volumeMl: result.volumeMl,
     rating: result.rating,
     pairsWithSlugs: result.pairsWithSlugs,
     bundleIncludes: result.bundleIncludes,

@@ -65,9 +65,9 @@ export const collectionSeo: Record<string, CollectionSeoContent> = {
   },
   "hair-rituals": {
     intro:
-      "Hair Rituals brings Semzi’s handmade ethos to wash-off scalp and hair care. Clarity, Balance, and Restore are sulfate-free formulas shaped for flake-prone, oily, or dry and damaged hair — with botanicals and conditioning extracts you can read on the label.",
+      "Hair Rituals brings Semzi’s handmade ethos to wash-off scalp and hair care. Clarity is an anti-dandruff shampoo, Balance is for oily or combination scalps, and Restore is for dry and damaged hair — with botanicals and conditioning extracts you can read on the label.",
     buyingGuide:
-      "Choose Clarity for flake-prone scalp, Balance for oily or combination scalp, and Restore for dry or damaged lengths. Massage into wet hair, rinse thoroughly, and repeat if needed. Avoid eyes; keep out of reach of children.",
+      "Choose Clarity as an anti-dandruff shampoo, Balance for oily or combination scalp, and Restore for dry and damaged hair. Massage into wet hair, rinse thoroughly, and repeat if needed. Avoid eyes; keep out of reach of children.",
     faqs: [
       {
         q: "Are Hair Rituals sulfate-free?",

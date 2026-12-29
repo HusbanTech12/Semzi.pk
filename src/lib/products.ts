@@ -18,6 +18,8 @@ export interface Product {
   skinConcern?: string[];
   /** Bar / bottle net weight for cards (e.g. 150). */
   weightGrams?: number;
+  /** Bottle volume for hair care (e.g. 300). */
+  volumeMl?: number;
   /** Optional verified rating — never invent. */
   rating?: { average: number; count: number };
   /** Complementary product slugs for PDP “Pairs well with”. */
@@ -115,10 +117,10 @@ export const products: Product[] = [
       "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
     ],
     badge: "New",
-    tagline: "Flake-free clarity from root to tip.",
+    tagline: "Anti-dandruff shampoo",
     collection: "Hair Rituals",
     skinConcern: ["oily", "normal"],
-    weightGrams: 250,
+    volumeMl: 300,
     pairsWithSlugs: ["beach-soap", "balance", "radiance"],
     inStock: true,
   },
@@ -192,10 +194,10 @@ export const products: Product[] = [
       "/images/products-img/shampoo/hair-rituals-hero.jpg",
       "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
     ],
-    tagline: "Lightweight reset for oily scalp.",
+    tagline: "Oily/combination scalp shampoo",
     collection: "Hair Rituals",
     skinConcern: ["oily", "normal"],
-    weightGrams: 250,
+    volumeMl: 300,
     pairsWithSlugs: ["sea-voyage-soap", "clarity", "cloud-soap"],
     inStock: true,
   },
@@ -268,10 +270,10 @@ export const products: Product[] = [
       "/images/products-img/shampoo/hair-rituals-hero.jpg",
       "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
     ],
-    tagline: "Keratin-soft care for dry, damaged hair.",
+    tagline: "Dry & damaged hair shampoo",
     collection: "Hair Rituals",
     skinConcern: ["dry", "damaged"],
-    weightGrams: 250,
+    volumeMl: 300,
     pairsWithSlugs: ["coral-soap", "nourish-goat-milk-aloe", "flora-soap"],
     inStock: true,
   },

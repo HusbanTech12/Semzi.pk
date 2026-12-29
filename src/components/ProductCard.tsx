@@ -10,7 +10,7 @@ import { useCart } from "@/context/cart-context";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import {
-  formatWeightGrams,
+  formatProductSize,
   normalizeBadge,
 } from "@/lib/product-display";
 import { type Product } from "@/lib/products";
@@ -42,7 +42,7 @@ export default function ProductCard({
 
   const hasMultipleImages = product.images.length > 1;
   const badge = normalizeBadge(product.badge);
-  const weightLabel = formatWeightGrams(product.weightGrams);
+  const weightLabel = formatProductSize(product);
   const blurb =
     product.tagline?.trim() ||
     (() => {

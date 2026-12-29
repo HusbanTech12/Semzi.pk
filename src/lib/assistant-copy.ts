@@ -18,7 +18,7 @@ export const assistantFaqs: AssistantFaq[] = [
   },
   {
     q: "What's in your Hair Rituals?",
-    a: "Three sulfate-free shampoos: Balance for oily or combination scalps, Restore for dry or damaged hair, and Clarity for flake-prone scalps. Each is formulated with extra care and precision and the full ingredient list is on each product page.",
+    a: "Three sulfate-free shampoos: Clarity is an anti-dandruff shampoo, Balance is for oily or combination scalps, and Restore is for dry and damaged hair. Each is formulated with extra care and precision and the full ingredient list is on each product page.",
   },
   {
     q: "Are your products sulfate-free?",

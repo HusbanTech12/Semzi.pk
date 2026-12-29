@@ -34,7 +34,7 @@ import {
   type Product,
 } from "@/lib/products";
 import GiftSetBarPicker from "@/components/GiftSetBarPicker";
-import { formatWeightGrams, normalizeBadge } from "@/lib/product-display";
+import { formatProductSize, normalizeBadge } from "@/lib/product-display";
 import {
   productWhatsAppMessage,
   whatsappHref,
@@ -154,7 +154,7 @@ export default function ProductDetailClient({
   ];
 
   const badge = normalizeBadge(product.badge);
-  const weightLabel = formatWeightGrams(product.weightGrams);
+  const weightLabel = formatProductSize(product);
   const whatsappUrl = whatsappHref(productWhatsAppMessage(product));
   const imageAlt = `${product.name} handmade Semzi ${product.category.toLowerCase()}${
     weightLabel ? `, ${weightLabel}` : ""
