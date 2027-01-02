@@ -7,23 +7,23 @@ import SocialGlyph from "@/components/SocialGlyph";
 
 const UGC_STILLS = [
   {
-    src: "/images/products-img/beach-soap1.png",
+    src: "/images/products-img/beach-soap/01-packshot.webp",
     alt: "Beach Soap packshot",
   },
   {
-    src: "/images/products-img/coral-soap1.png",
+    src: "/images/products-img/coral-soap/01-packshot.webp",
     alt: "Coral Soap packshot",
   },
   {
-    src: "/images/products-img/cloud-soap1.png",
+    src: "/images/products-img/cloud-soap/01-packshot.webp",
     alt: "Cloud Soap packshot",
   },
   {
-    src: "/images/products-img/goat-milk/goat-milk-soap-2.jpg",
-    alt: "Goat Milk soap lifestyle",
+    src: "/images/products-img/nourish-goat-milk-aloe/01-packshot.webp",
+    alt: "Goat Milk soap packshot",
   },
   {
-    src: "/images/soap-packaging.jpg",
+    src: "/images/products-img/collections/gift-sets.webp",
     alt: "Semzi packaging",
   },
   {

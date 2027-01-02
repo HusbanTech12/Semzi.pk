@@ -30,7 +30,7 @@ function toProduct(result: ProductResult): Product {
     caution: result.caution,
     images: result.images.length
       ? result.images
-      : ["/images/products-img/hydrating-glycerin-hero.png"],
+      : ["/images/products-img/collections/hydrating-glycerin-bars.webp"],
     badge: result.badge,
     tagline: result.tagline,
     collection: result.collection,

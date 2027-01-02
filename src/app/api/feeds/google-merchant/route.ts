@@ -26,7 +26,7 @@ export async function GET(request: Request) {
         ? p.images[0].startsWith("http")
           ? p.images[0]
           : absoluteUrl(p.images[0])
-        : absoluteUrl("/images/products-img/hydrating-glycerin-hero.png");
+        : absoluteUrl("/images/products-img/collections/hydrating-glycerin-bars.webp");
       const availability = p.inStock === false ? "out of stock" : "in stock";
       const title = escapeXml(p.name);
       const description = escapeXml(

@@ -9,7 +9,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Product } from "@/lib/products";
+import {
+  getCatalogImages,
+  isLegacyProductImage,
+  type Product,
+} from "@/lib/products";
 import {
   FREE_SHIPPING_THRESHOLD_CENTS,
   calcBundleSavingsCents,
@@ -165,7 +169,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       current.length > 0
         ? []
         : parseStoredItems(localStorage.getItem(LEGACY_STORAGE_KEY));
-    dispatch({ type: "HYDRATE", payload: current.length > 0 ? current : legacy });
+    const stored = (current.length > 0 ? current : legacy).map((item) => {
+      if (!item.image || !isLegacyProductImage(item.image)) return item;
+      const image = getCatalogImages(item.slug)[0];
+      return image ? { ...item, image } : item;
+    });
+    dispatch({ type: "HYDRATE", payload: stored });
     setHydrated(true);
   }, []);
 

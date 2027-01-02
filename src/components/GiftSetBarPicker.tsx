@@ -63,7 +63,7 @@ export default function GiftSetBarPicker({
             >
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-surface-muted">
                 <Image
-                  src={bar.images[0] ?? "/images/products-img/hydrating-glycerin-hero.png"}
+                  src={bar.images[0] ?? "/images/products-img/collections/hydrating-glycerin-bars.webp"}
                   alt={bar.name}
                   fill
                   className="object-cover"

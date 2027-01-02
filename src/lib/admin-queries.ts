@@ -11,6 +11,7 @@ import {
   orderItems,
   reviews,
 } from "@/db/schema";
+import { getCatalogImages, isLegacyProductImage } from "@/lib/products";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -177,6 +178,26 @@ export interface UpdateProductInput {
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Show the same replacement photos in admin that the storefront uses. */
+function withCurrentImages(
+  productId: number,
+  slug: string,
+  images: AdminProductImage[]
+): AdminProductImage[] {
+  const isRetired = (url: string) =>
+    isLegacyProductImage(url) || url.startsWith("http");
+  if (!images.every((img) => isRetired(img.url))) return images;
+  const replacement = getCatalogImages(slug);
+  if (replacement.length === 0) return images;
+  return replacement.map((url, index) => ({
+    id: -(index + 1),
+    productId,
+    url,
+    alt: null,
+    sortOrder: index,
+  }));
+}
+
 async function assembleProducts(
   rows: (typeof products.$inferSelect)[]
 ): Promise<AdminProduct[]> {
@@ -227,7 +248,7 @@ async function assembleProducts(
 
   return rows.map((row) => ({
     ...row,
-    images: imagesByProduct.get(row.id) ?? [],
+    images: withCurrentImages(row.id, row.slug, imagesByProduct.get(row.id) ?? []),
     variants: variantsByProduct.get(row.id) ?? [],
     collectionName: row.collectionId !== null ? (collectionMap.get(row.collectionId) ?? null) : null,
   }));

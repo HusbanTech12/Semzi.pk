@@ -68,10 +68,7 @@ export const products: Product[] = [
       "Lather in water. Massage gently onto skin. Rinse thoroughly. For external use only.",
     caution:
       "For external use only. Avoid contact with eyes. Discontinue use if irritation occurs. Store in a cool, dry place.",
-    images: [
-      "/images/products-img/beach-soap1.png",
-      "/images/products-img/beach-soap2.png",
-    ],
+    images: ["/images/products-img/beach-soap/01-packshot.webp"],
     badge: "Bestseller",
     tagline: "Carry the Beach Home",
     collection: "Hydrating Glycerin Bars",
@@ -113,8 +110,11 @@ export const products: Product[] = [
     caution:
       "For external use only. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
     images: [
-      "/images/products-img/shampoo/hair-rituals-hero.jpg",
-      "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
+      "/images/products-img/clarity/01-packshot.webp",
+      "/images/products-img/clarity/02-angle.webp",
+      "/images/products-img/clarity/03-hand-size.webp",
+      "/images/products-img/clarity/04-group.webp",
+      "/images/products-img/clarity/05-inci.webp",
     ],
     badge: "New",
     tagline: "Anti-dandruff shampoo",
@@ -147,10 +147,7 @@ export const products: Product[] = [
       "Lather in water. Massage gently onto skin focusing on problem areas. Rinse thoroughly.",
     caution:
       "For external use only. May be drying for very sensitive skin types. Discontinue use if irritation occurs.",
-    images: [
-      "/images/products-img/sea-voyage-soap1.png",
-      "/images/products-img/sea-voyage-soap2.png",
-    ],
+    images: ["/images/products-img/sea-voyage-soap/01-packshot.webp"],
     badge: "Bestseller",
     tagline: "Every Bar Tells a Voyage",
     collection: "Hydrating Glycerin Bars",
@@ -191,8 +188,8 @@ export const products: Product[] = [
     caution:
       "For external use only. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
     images: [
-      "/images/products-img/shampoo/hair-rituals-hero.jpg",
-      "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
+      "/images/products-img/balance/01-packshot.webp",
+      "/images/products-img/balance/02-angle.webp",
     ],
     tagline: "Oily/combination scalp shampoo",
     collection: "Hair Rituals",
@@ -224,10 +221,7 @@ export const products: Product[] = [
       "Lather in water. Massage gently onto skin using circular motions. Rinse thoroughly.",
     caution:
       "For external use only. Contains natural exfoliants. Avoid use on broken or irritated skin.",
-    images: [
-      "/images/products-img/coral-soap1.png",
-      "/images/products-img/coral-soap2.png",
-    ],
+    images: ["/images/products-img/coral-soap/01-packshot.webp"],
     tagline: "Where the Ocean Blushes",
     collection: "Hydrating Glycerin Bars",
     skinConcern: ["sensitive", "dry"],
@@ -267,8 +261,12 @@ export const products: Product[] = [
     caution:
       "For external use only. Avoid contact with eyes. Keep out of reach of children. Store in a cool, dry place.",
     images: [
-      "/images/products-img/shampoo/hair-rituals-hero.jpg",
-      "/images/products-img/shampoo/strengthening-shampoo-2.jpg",
+      "/images/products-img/restore/01-packshot.webp",
+      "/images/products-img/restore/02-angle.webp",
+      "/images/products-img/restore/03-hand-size.webp",
+      "/images/products-img/restore/04-packshot-alt.webp",
+      "/images/products-img/restore/05-inci.webp",
+      "/images/products-img/restore/06-inci-alt.webp",
     ],
     tagline: "Dry & damaged hair shampoo",
     collection: "Hair Rituals",
@@ -300,10 +298,7 @@ export const products: Product[] = [
       "Lather in water. Massage onto skin. Rinse thoroughly. Follow with moisturizer.",
     caution:
       "For external use only. Avoid contact with eyes. May cause tingling sensation on sensitive skin.",
-    images: [
-      "/images/products-img/cloud-soap1.png",
-      "/images/products-img/cloud-soap2.png",
-    ],
+    images: ["/images/products-img/cloud-soap/01-packshot.webp"],
     badge: "New",
     tagline: "Above Everything. On Your Skin",
     collection: "Hydrating Glycerin Bars",
@@ -334,10 +329,7 @@ export const products: Product[] = [
     ],
     howToUse: "Lather in water. Massage onto skin. Rinse thoroughly.",
     caution: "For external use only. Avoid contact with eyes.",
-    images: [
-      "/images/products-img/flora soap1.png",
-      "/images/products-img/flora soap2.png",
-    ],
+    images: ["/images/products-img/flora-soap/01-packshot.webp"],
     badge: "Sale",
     tagline: "From Petals to Your Palm",
     collection: "Hydrating Glycerin Bars",
@@ -372,7 +364,12 @@ export const products: Product[] = [
       "Apply a small pea-size amount on damp face and massage gently for at least 30 seconds, then rinse with water.",
     caution:
       "For external use only. Avoid contact with eyes. Discontinue use if irritation occurs. Store in a cool, dry place.",
-    images: ["/images/products-img/radiance-cream-hero.png"],
+    images: [
+      "/images/products-img/radiance/01-packshot.webp",
+      "/images/products-img/radiance/02-hand-size.webp",
+      "/images/products-img/radiance/03-lid.webp",
+      "/images/products-img/radiance/04-inci.webp",
+    ],
     badge: "New",
     tagline: "Creamy brightening cleanse for dull skin.",
     collection: "Radiance Cream Soap",
@@ -406,10 +403,7 @@ export const products: Product[] = [
       "Lather in water. Apply to skin in gentle circular motions. Rinse thoroughly. Follow with moisturizer.",
     caution:
       "For external use only. Avoid contact with eyes. Contains dairy-derived ingredients.",
-    images: [
-      "/images/products-img/goat-milk/botanical-edits-hero.jpg",
-      "/images/products-img/goat-milk/goat-milk-soap-2.jpg",
-    ],
+    images: ["/images/products-img/nourish-goat-milk-aloe/01-packshot.webp"],
     badge: "Bestseller",
     tagline: "Goat milk + aloe for dry, delicate skin.",
     collection: "Botanical Edits",
@@ -431,8 +425,8 @@ export const products: Product[] = [
     howToUse: "Use each bar as a daily body cleanse. Keep on a dry dish between uses.",
     caution: "For external use only. Avoid contact with eyes.",
     images: [
-      "/images/products-img/beach-soap1.png",
-      "/images/products-img/coral-soap1.png",
+      "/images/products-img/beach-soap/01-packshot.webp",
+      "/images/products-img/coral-soap/01-packshot.webp",
     ],
     badge: "Gift",
     tagline: "Two bars. One set price — PKR 1,299.",
@@ -456,8 +450,8 @@ export const products: Product[] = [
     howToUse: "Rotate bars by mood or keep one at each sink. Lather, rinse, moisturize.",
     caution: "For external use only. Avoid contact with eyes.",
     images: [
-      "/images/products-img/beach-soap1.png",
-      "/images/products-img/cloud-soap1.png",
+      "/images/products-img/glycerin-trio/01-packshot.webp",
+      "/images/products-img/collections/hydrating-glycerin-bars.webp",
     ],
     badge: "Gift",
     tagline: "Three bars. Set price — PKR 1,899.",
@@ -481,8 +475,8 @@ export const products: Product[] = [
     howToUse: "Sample each bar across a week, then keep your favourites in rotation.",
     caution: "For external use only. Avoid contact with eyes.",
     images: [
-      "/images/products-img/hydrating-glycerin-hero.png",
-      "/images/products-img/flora soap1.png",
+      "/images/products-img/discovery-set/01-packshot.webp",
+      "/images/products-img/collections/gift-sets.webp",
     ],
     badge: "Gift",
     tagline: "Five bars. Full edit — PKR 2,999.",
@@ -508,7 +502,7 @@ export const collections: Collection[] = [
     tagline: "Pure glycerin. Deeply hydrating. Nothing harsh.",
     description:
       "A collection of hand-poured glycerin bars, crafted for a cream-like lather that cleanses without stripping.",
-    heroImageUrl: "/images/products-img/hydrating-glycerin-hero.png",
+    heroImageUrl: "/images/products-img/collections/hydrating-glycerin-bars.webp",
     accent: "#2E8D9E",
     skinType: "Dry & sensitive skin",
     productSlugs: [
@@ -525,7 +519,7 @@ export const collections: Collection[] = [
     tagline: "Nature's calm. Botanical care.",
     description:
       "A focused edit of botanical soaps, crafted with nature's most nourishing ingredients — gentle, calming, and ideal for sensitive or delicate skin.",
-    heroImageUrl: "/images/products-img/goat-milk/botanical-edits-hero.jpg",
+    heroImageUrl: "/images/products-img/nourish-goat-milk-aloe/01-packshot.webp",
     accent: "#8E6A38",
     skinType: "Sensitive skin",
     productSlugs: ["nourish-goat-milk-aloe"],
@@ -536,7 +530,7 @@ export const collections: Collection[] = [
     tagline: "Cleanse. Brighten. Glow.",
     description:
       "A brightening cream soap ritual — Cleanse. Brighten. Glow. — with niacinamide and botanical extracts for a luminous, comforted finish.",
-    heroImageUrl: "/images/products-img/radiance-cream-hero.png",
+    heroImageUrl: "/images/products-img/radiance/01-packshot.webp",
     accent: "#C9A36B",
     skinType: "Dull & uneven tone",
     productSlugs: ["radiance"],
@@ -547,7 +541,7 @@ export const collections: Collection[] = [
     tagline: "Clarity. Balance. Restore.",
     description:
       "Wash-off hair rituals shaped with the same care as every Semzi bar — formulated with natural botanicals for every scalp type.",
-    heroImageUrl: "/images/products-img/shampoo/hair-rituals-hero.jpg",
+    heroImageUrl: "/images/products-img/collections/hair-rituals.webp",
     accent: "#5C5146",
     skinType: "Scalp & hair",
     productSlugs: ["clarity", "balance", "restore"],
@@ -558,7 +552,7 @@ export const collections: Collection[] = [
     tagline: "Duo. Trio. Discovery.",
     description:
       "Ready-to-gift glycerin sets with Duo, Trio, and Discovery pricing — mix coastal bars for bath, body, and sharing.",
-    heroImageUrl: "/images/products-img/hydrating-glycerin-hero.png",
+    heroImageUrl: "/images/products-img/collections/gift-sets.webp",
     accent: "#C79A56",
     skinType: "Gifting",
     productSlugs: ["glycerin-duo", "glycerin-trio", "discovery-set"],
@@ -567,6 +561,22 @@ export const collections: Collection[] = [
 
 export function getProductBySlug(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);
+}
+
+/** True for retired product photos that may still be stored in the DB or a saved cart. */
+export function isLegacyProductImage(url: string): boolean {
+  return url.startsWith("/images/products-img/") && !url.endsWith(".webp");
+}
+
+/** Catalog photos for a product slug, including shorter slugs used in the DB. */
+export function getCatalogImages(slug: string): string[] {
+  const product =
+    getProductBySlug(slug) ??
+    getProductBySlug(`${slug}-soap`) ??
+    (slug === "goat-milk-aloe-soap"
+      ? getProductBySlug("nourish-goat-milk-aloe")
+      : undefined);
+  return product?.images ?? [];
 }
 
 export function getCollectionBySlug(slug: string): Collection | undefined {

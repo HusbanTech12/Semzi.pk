@@ -52,7 +52,7 @@ export default function ShopByCategory() {
                         sizes="(max-width: 768px) 50vw, 25vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-linear-to-t from-foreground/55 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-linear-to-t from-foreground/85 via-transparent to-transparent" />
                       <div className="absolute bottom-4 left-4 right-4">
                         <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-subtle">
                           {count} {count === 1 ? "Product" : "Products"}

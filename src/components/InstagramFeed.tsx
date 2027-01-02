@@ -5,27 +5,27 @@ import SocialGlyph from "@/components/SocialGlyph";
 
 const FEED = [
   {
-    src: "/images/beach-stills/01-coral.png",
+    src: "/images/products-img/coral-soap/01-packshot.webp",
     alt: "Semzi Coral glycerin bar still",
   },
   {
-    src: "/images/beach-stills/02-cloud.png",
+    src: "/images/products-img/cloud-soap/01-packshot.webp",
     alt: "Semzi Cloud glycerin bar still",
   },
   {
-    src: "/images/beach-stills/03-beach.png",
+    src: "/images/products-img/beach-soap/01-packshot.webp",
     alt: "Semzi Beach soap still",
   },
   {
-    src: "/images/beach-stills/04-sea-voyage.png",
+    src: "/images/products-img/sea-voyage-soap/01-packshot.webp",
     alt: "Semzi Sea Voyage soap still",
   },
   {
-    src: "/images/products-img/goat-milk/goat-milk-soap-1.jpg",
+    src: "/images/products-img/nourish-goat-milk-aloe/01-packshot.webp",
     alt: "Semzi Goat Milk and Aloe bar",
   },
   {
-    src: "/images/products-img/radiance-cream-hero.png",
+    src: "/images/products-img/radiance/02-hand-size.webp",
     alt: "Semzi Radiance Cream Soap",
   },
 ] as const;

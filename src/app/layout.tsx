@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/products-img/hydrating-glycerin-hero.png",
+        url: "/images/products-img/collections/semzi-share.jpg",
         alt: "Semzi handmade natural glycerin soap collection",
       },
     ],
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     title: "Semzi | Natural Soap. Nothing Harsh.",
     description:
       "Handmade natural soap from Pakistan — glycerin bars, cream soap, and hair rituals. COD in PKR.",
-    images: ["/images/products-img/hydrating-glycerin-hero.png"],
+    images: ["/images/products-img/collections/semzi-share.jpg"],
   },
 };
 

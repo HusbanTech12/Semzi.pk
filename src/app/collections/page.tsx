@@ -16,8 +16,8 @@ export default function CollectionsPage() {
           className="relative overflow-hidden border-b border-border/40 py-20 lg:py-28"
         >
           <Image
-            src="/images/soap-collection.jpg"
-            alt="Semzi handmade soap collections arranged on a warm studio surface"
+            src="/images/products-img/discovery-set/01-packshot.webp"
+            alt="Semzi handmade soap bars arranged in a circle"
             fill
             priority
             sizes="100vw"
@@ -75,7 +75,7 @@ export default function CollectionsPage() {
                           className="object-cover transition-transform duration-700 group-hover:scale-105"
                           priority={index === 0}
                         />
-                        <div className="absolute inset-0 bg-linear-to-t from-foreground/50 via-transparent to-transparent" />
+                        <div className="absolute inset-0 bg-linear-to-t from-foreground/85 via-transparent to-transparent" />
                         <div className="absolute bottom-6 left-6 right-6">
                           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-subtle">
                             Collection 0{index + 1}

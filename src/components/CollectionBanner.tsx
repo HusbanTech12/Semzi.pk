@@ -23,7 +23,7 @@ export default function CollectionBanner({
   return (
     <section className="relative h-[50vh] min-h-100 overflow-hidden bg-foreground group">
       <motion.div
-        className="absolute inset-0 transition-transform duration-700 group-hover:scale-105"
+        className="absolute inset-0 bg-surface transition-transform duration-700 group-hover:scale-105 md:left-auto md:w-1/2"
         initial={false}
       >
         <Image
@@ -31,14 +31,14 @@ export default function CollectionBanner({
           alt={`${name} collection — Semzi handmade natural soap`}
           fill
           priority
-          className="object-cover"
-          sizes="100vw"
+          className="object-cover md:object-contain"
+          sizes="(max-width: 768px) 100vw, 50vw"
         />
       </motion.div>
-      <div className="absolute inset-0 bg-linear-to-r from-foreground/80 via-foreground/50 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-r from-foreground/85 via-foreground/70 to-foreground/40 md:hidden" />
       <motion.div {...fadeUp} className="absolute inset-0 flex items-center">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full">
-          <div className="max-w-lg space-y-4">
+          <div className="max-w-lg space-y-4 md:max-w-[min(32rem,42vw)]">
             <p className="text-xs tracking-[0.2em] uppercase text-accent-subtle">
               Collection
             </p>

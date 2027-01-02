@@ -47,7 +47,7 @@ export function pageMetadata(input: {
   const title = truncateTitle(input.title);
   const description = truncateMeta(input.description);
   const url = absoluteUrl(input.path);
-  const image = input.image ? absoluteUrl(input.image) : absoluteUrl("/images/products-img/hydrating-glycerin-hero.png");
+  const image = input.image ? absoluteUrl(input.image) : absoluteUrl("/images/products-img/collections/semzi-share.jpg");
 
   return {
     title,

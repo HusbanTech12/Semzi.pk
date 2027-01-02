@@ -1,6 +1,10 @@
 import { db } from "@/db";
 import { products, productImages, productVariants, collections, orders, orderItems } from "@/db/schema";
-import { products as catalogProducts } from "@/lib/products";
+import {
+  products as catalogProducts,
+  getCatalogImages,
+  isLegacyProductImage,
+} from "@/lib/products";
 import {
   applyGlycerinBundlePricing,
   calcShippingCents,
@@ -140,6 +144,16 @@ function buildProductMap(rows: Awaited<ReturnType<typeof getAllProductsRaw>>): M
       (entry.slug === "goat-milk-aloe-soap"
         ? catalogBySlug.get("nourish-goat-milk-aloe")
         : undefined);
+    if (
+      entry.images.length > 0 &&
+      entry.images.every(isLegacyProductImage)
+    ) {
+      const replacement = getCatalogImages(entry.slug);
+      if (replacement.length > 0) {
+        entry.images = [...replacement];
+        continue;
+      }
+    }
     if (!catalog?.images?.length) continue;
     const preferCatalog =
       entry.slug === "nourish-goat-milk-aloe" ||
@@ -178,7 +192,7 @@ async function getAllProductsRaw() {
     .leftJoin(productVariants, eq(productVariants.productId, products.id))
     .leftJoin(collections, eq(collections.id, products.collectionId))
     .where(eq(products.isActive, true))
-    .orderBy(asc(products.id));
+    .orderBy(asc(products.id), asc(productImages.sortOrder), asc(productImages.id));
 }
 
 export async function getFeaturedProducts(): Promise<ProductResult[]> {
@@ -195,7 +209,7 @@ export async function getFeaturedProducts(): Promise<ProductResult[]> {
       .leftJoin(productVariants, eq(productVariants.productId, products.id))
       .leftJoin(collections, eq(collections.id, products.collectionId))
       .where(and(eq(products.isActive, true), eq(products.isFeatured, true)))
-      .orderBy(asc(products.id));
+      .orderBy(asc(products.id), asc(productImages.sortOrder), asc(productImages.id));
 
     const featured = Array.from(buildProductMap(rows).values());
     if (featured.length > 0) return featured;
